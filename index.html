@@ -724,15 +724,16 @@
       'mahinator_chat',
       'POST',
       { login: myName, text: txt, created_at: Date.now() },
-      { 'Prefer': 'return=minimal' }
+      { 'Prefer': 'return=representation' }
     );
 
     inp.disabled = false;
     inp.focus();
 
-    if (res === null || (res && res.message)) {
+    if (!Array.isArray(res)) {
       soundAlarm();
-      alert('Ошибка отправки: нет ответа от Supabase');
+      const errMsg = res && res.message ? res.message : 'нет ответа от Supabase';
+      alert('Ошибка отправки: ' + errMsg);
       return;
     }
 
