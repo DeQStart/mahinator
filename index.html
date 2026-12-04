@@ -602,114 +602,143 @@
       }
     }, 650);
   }
-  
-  function openChat() {
-    soundCoin();
-    document.getElementById('st-lbl').innerText = 'Статус: VIP-чат';
-    document.getElementById('app').innerHTML = `
-      <div class="logo">ЧАТ МИЛЛИОНЕРОВ</div>
-
-      <!-- Плашка-анонс обновления-->
-      <div style="background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:10px;text-align:left;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <span style="background:#f59e0b;color:#111827;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;">📢 АНОНС</span>
-          <span style="font-size:11px;color:#93c5fd;">Скоро в игре</span>
-        </div>
-        <div style="font-size:12px;color:#e0f2fe;line-height:1.4;">
-          Скоро вместо этого фейкового VIP-чата появится <b>настоящий общий чат</b> для всех игроков из базы Supabase!
-        </div>
-      </div>
-      <button class="b-dark" onclick="menu()">Назад в меню</button>
-    `;
-  }      
-
-  function sendChat() {
-    const inp = document.getElementById('c-in'), txt = inp.value.trim();
-    if (!txt) return;
-    const box = document.getElementById('c-box');
-    box.innerHTML += `<div class="msg"><b>Вы:</b> ${txt}</div>`;
-    inp.value = '';
-    box.scrollTop = box.scrollHeight;
-
-    const low = txt.toLowerCase();
-    const isComplaint = /(ничего|не выиграл|обман|развод|лохотрон|скам|фейк|врань|не выводит|где деньги|0 р)/i.test(low);
-
-    if (isComplaint) {
-      setTimeout(() => {
-        soundAlarm();
-        box.innerHTML = `<div class="msg" style="border:1px solid #fbbf24;"><b>МАХИНАТОР:</b> Так, чат на паузу. Все вышли. Поговорим с глазу на глаз...</div>`;
-      }, 700);
-
-      setTimeout(() => {
-        startMahinatorTalk(txt);
-      }, 2200);
-      return;
-    }
-
-    setTimeout(() => {
-      soundSad();
-      box.innerHTML += `<div class="msg"><b>Бот-Модератор:</b> Сообщение удалено. Писать могут только владельцы VIP-воздуха!</div>`;
-      box.scrollTop = box.scrollHeight;
-    }, 500);
-  }
-
-  // === ЛИЧНЫЙ ДИАЛОГ С МАХИНАТОРОМ ===
-  
 
   function openSupport() {
     const r = ['Оператор Геннадий улетел на Бали за счёт наших вкладчиков.', 'Ваше обращение №999999 принято.', 'Ошибка 404: Совесть не найдена.'];
     document.getElementById('app').innerHTML = `<div class="logo">ПОДДЕРЖКА</div><div class="alert">${r[Math.floor(Math.random() * r.length)]}</div><button class="b-blue" onclick="menu()">Понятно</button>`;  }
 
-  
-  // === ЛИЧНЫЙ ДИАЛОГ С МАХИНАТОРОМ ===
-  function startMahinatorTalk(userPhrase) {
-    document.getElementById('st-lbl').innerText = 'Статус: Личный разговор';
-    document.getElementById('app').innerHTML = `
-      <div class="logo">МАХИНАТОР (ЛИЧНО)</div>
-      <div class="alert">
-        Слышь, зачем при всех орать <i>«${userPhrase}»</i>? Весь бизнес мне распугаешь!<br><br>
-        Давай по-тихому: я тебе накину <b>500 000 ₽</b> на баланс, а ты делаешь вид, что всё работает. По рукам?
-      </div>
-      <button class="b-gold" onclick="mahinatorDeal(1)">По рукам, кидай пол-ляма</button>
-      <button class="b-blue" onclick="mahinatorDeal(2)">Нет, я за честность</button>
-      <button class="b-dark" onclick="mahinatorDeal(3)">А зачем тебе этот бизнес?</button>
-    `;
+// === НАСТОЯЩИЙ ОБЩИЙ ЧАТ НА SUPABASE (v11.3) ===
+  let chatPollTimer = null;
+  let lastChatId = 0;
+
+  function escapeChatHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 
-  function mahinatorDeal(choice) {
-    if (choice === 1) {
-      soundCoin();
-      balance += 500000;
-      document.getElementById('app').innerHTML = `
-        <div class="logo">В ДОЛЕ</div>
-        <div class="alert">
-          <b>МАХИНАТОР:</b> Вот это деловой разговор! Нарисовал тебе 500 000 ₽.<br><br>
-          Только вывести их всё равно нельзя, сам понимаешь — бюджет не резиновый.
+  function openChat() {
+    soundCoin();
+    clearInterval(chatPollTimer);
+    lastChatId = 0;
+    document.getElementById('st-lbl').innerText = 'Статус: Общий чат';
+
+    const myName = currentUser ? currentUser.login : myNick;
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ОБЩИЙ ЧАТ ИГРОКОВ</div>
+      <div class="sub">Вы в чате как: <b style="color:#34d399;">${escapeChatHtml(myName)}</b></div>
+
+      <div id="c-box" class="chat-box" style="height:220px;">
+        <div class="sub" style="margin-top:80px;">Подключение к базе Supabase...</div>
+      </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input type="text" id="c-in" maxlength="140" placeholder="Написать всем..." style="margin-bottom:0;text-align:left;" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="b-green" style="width:auto;padding:0 16px;margin-bottom:0;" onclick="sendChat()">➤</button>
+      </div>
+
+      ${!currentUser ? `<div style="font-size:11px;color:#fbbf24;margin-bottom:8px;">💡 Совет: войди в <b>Аккаунт</b>, чтобы писать под своим ником!</div>` : ''}
+      <button class="b-dark" onclick="clearInterval(chatPollTimer);menu()">Назад в меню</button>
+    `;
+
+    loadChatMessages(true);
+    chatPollTimer = setInterval(() => {
+      if (!document.getElementById('c-box')) return clearInterval(chatPollTimer);
+      loadChatMessages(false);
+    }, 3000);
+  }
+
+  async function loadChatMessages(isFirstLoad) {
+    const box = document.getElementById('c-box');
+    if (!box) return;
+
+    const rows = await sbFetch('mahinator_chat?select=id,login,text,created_at&order=id.desc&limit=40');
+
+    if (!Array.isArray(rows)) {
+      if (isFirstLoad) {
+        box.innerHTML = `<div class="sub" style="color:#ef4444;margin-top:70px;">Нет ответа от Supabase.<br>Проверьте интернет или VPN.</div>`;
+      }
+      return;
+    }
+
+    if (rows.length === 0) {
+      box.innerHTML = `<div class="sub" style="margin-top:80px;">Сообщений пока нет. Напиши первым!</div>`;
+      return;
+    }
+
+    const newestId = rows[0].id;
+    if (!isFirstLoad && newestId === lastChatId) return; // Ничего нового не пришло
+
+    const wasAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 40;
+    const isNewIncoming = !isFirstLoad && newestId > lastChatId;
+    lastChatId = newestId;
+
+    const myName = currentUser ? currentUser.login : myNick;
+    const ordered = rows.reverse();
+
+    box.innerHTML = ordered.map(m => {
+      const isMe = m.login === myName;
+      const time = m.created_at
+        ? new Date(Number(m.created_at)).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+        : '';
+      return `
+        <div class="msg" style="border-left:3px solid ${isMe ? '#34d399' : '#38bdf8'};">
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px;">
+            <b style="color:${isMe ? '#34d399' : '#fbbf24'};">${escapeChatHtml(m.login)}</b>
+            <span style="color:#6b7280;">${time}</span>
+          </div>
+          <div style="color:#f3f4f6;word-break:break-word;">${escapeChatHtml(m.text)}</div>
         </div>
-        <button class="b-green" onclick="menu()">Забрать рисованные деньги</button>
       `;
-    } else if (choice === 2) {
-      soundSad();
-      document.getElementById('app').innerHTML = `
-        <div class="logo">УВАЖЕНИЕ</div>
-        <div class="alert">
-          <b>МАХИНАТОР:</b> Ладно, уважаю. Честный человек на сайте «Махинатор» — это, конечно, сильно.<br><br>
-          Денег не дам, но кнопку «Да пошёл ты» трогать не буду.
-        </div>
-        <button class="b-blue" onclick="menu()">Вернуться в меню</button>
-      `;
-    } else {
-      soundCoin();
-      document.getElementById('app').innerHTML = `
-        <div class="logo">ФИЛОСОФИЯ</div>
-        <div class="alert">
-          <b>МАХИНАТОР:</b> А ты думаешь, легко бесплатно чужие IP проверять и кнопки рисовать? Я ж тут людей финансовой грамотности учу на живых примерах!<br><br>
-          Короче, для души работаю, а не ради денег.
-        </div>
-        <button class="b-blue" onclick="menu()">Понятно, вопросов больше нет</button>
-      `;
+    }).join('');
+
+    if (isFirstLoad || wasAtBottom) {
+      box.scrollTop = box.scrollHeight;
+    }
+    if (isNewIncoming && ordered[ordered.length - 1].login !== myName) {
+      playTone(880, 'sine', 0.06);
     }
   }
+
+  async function sendChat() {
+    const inp = document.getElementById('c-in');
+    const txt = inp.value.trim();
+    if (!txt) return;
+
+    const myName = currentUser ? currentUser.login : myNick;
+    inp.value = '';
+    inp.disabled = true;
+
+    // Оставляем пасхалку: если жалуются на обман — Махинатор вызывает на личный разговор
+    const low = txt.toLowerCase();
+    if (/(ничего|не выиграл|обман|развод|лохотрон|скам|врань|не выводит|где деньги)/i.test(low)) {
+      clearInterval(chatPollTimer);
+      soundAlarm();
+      startMahinatorTalk(txt);
+      return;
+    }
+
+    const res = await sbFetch(
+      'mahinator_chat',
+      'POST',
+      { login: myName, text: txt, created_at: Date.now() },
+      { 'Prefer': 'return=minimal' }
+    );
+
+    inp.disabled = false;
+    inp.focus();
+
+    if (res === null || (res && res.message)) {
+      soundAlarm();
+      alert('Ошибка отправки: нет ответа от Supabase');
+      return;
+    }
+
+    soundCoin();
+    loadChatMessages(false);
+    }
 
   function openVip() {
     soundAlarm();
