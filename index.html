@@ -1577,27 +1577,7 @@
   ];
   const xy=(r,c)=>'abcdefgh'[c]+(8-r);
 
-  function cSay(t){
-    if(!cVoice||!('speechSynthesis' in window))return;
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(t.replace(/<[^>]*>|[^\p{L}\p{N}\s.,!?-]/gu,''));
-    u.lang='ru-RU';speechSynthesis.speak(u);
-  }
-
-  function setCDiff(i){
-    cDiff=i;soundCoin();
-    renderChess(diffCfg[i].say);cSay(diffCfg[i].say);
-  }
-
-  function openChess(){
-    sel=null;turn='w';mCnt=0;
-    cb=['rnbqkbnr','pppppppp','','','','','','','PPPPPPPP','RNBQKBNR'].filter((_,i)=>i!==4&&i!==5).map(r=>r?r.split(''):Array(8).fill(''));
-    const t='Выбери цвет сложности и делай первый ход белыми!';renderChess(t);cSay(t);
-  }
-
-  function renderChess(txt){
-    let g='<div style="display:grid;grid-template-columns:repeat(8,34px);width:272px;margin:8px auto;border:2px solid '+diffCfg[cDiff].c+';border-radius:6px;">';
-function cSay(t) {
+  function cSay(t) {
     try {
       const synth = window.speechSynthesis;
       if (!cVoice || !synth) return;
@@ -1659,7 +1639,7 @@ function cSay(t) {
         <button type="button" class="b-dark" onclick="exitChess()">Выйти</button>
       </div>
     `;
-  }
+       }
 
   function pseudoValid(r1,c1,r2,c2){
     const p=cb[r1][c1],t=cb[r2][c2],w=p===p.toUpperCase();
