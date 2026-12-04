@@ -1597,18 +1597,68 @@
 
   function renderChess(txt){
     let g='<div style="display:grid;grid-template-columns:repeat(8,34px);width:272px;margin:8px auto;border:2px solid '+diffCfg[cDiff].c+';border-radius:6px;">';
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-      const p=cb[r][c],bg=(sel&&sel.r==r&&sel.c==c)?'#f59e0b':((r+c)%2?'#1e293b':'#475569');
-      g+=`<div onclick="cClick(${r},${c})" style="height:34px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:22px;color:${p&&p===p.toUpperCase()?'#fff':'#f87171'};">${pIco[p]||''}</div>`;
+function cSay(t) {
+    try {
+      const synth = window.speechSynthesis;
+      if (!cVoice || !synth) return;
+      synth.cancel();
+      const cleanText = t.replace(/<[^>]*>/g, '').replace(/[^а-яА-ЯёЁa-zA-Z0-9\s.,!?-]/g, '');
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = 'ru-RU';
+      synth.speak(u);
+    } catch (e) {}
+  }
+
+  function exitChess() {
+    try {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    } catch (e) {}
+    menu();
+  }
+
+  function openChess() {
+    sel = null;
+    turn = 'w';
+    mCnt = 0;
+    cb = [
+      ['r','n','b','q','k','b','n','r'],
+      ['p','p','p','p','p','p','p','p'],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['','','','','','','',''],
+      ['P','P','P','P','P','P','P','P'],
+      ['R','N','B','Q','K','B','N','R']
+    ];
+    const t = 'Выбери цвет сложности и делай первый ход белыми!';
+    renderChess(t);
+    cSay(t);
+  }
+
+  function renderChess(txt) {
+    let g = '<div style="display:grid;grid-template-columns:repeat(8,34px);width:272px;margin:8px auto;border:2px solid ' + diffCfg[cDiff].c + ';border-radius:6px;">';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = cb[r][c];
+        const bg = (sel && sel.r == r && sel.c == c) ? '#f59e0b' : ((r + c) % 2 ? '#1e293b' : '#475569');
+        g += `<div onclick="cClick(${r},${c})" style="height:34px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:22px;color:${p && p === p.toUpperCase() ? '#fff' : '#f87171'};">${pIco[p] || ''}</div>`;
+      }
     }
-    const dBtns=diffCfg.map((d,i)=>`<button onclick="setCDiff(${i})" style="padding:6px 2px;margin:0;font-size:11px;background:${d.c};color:#090b10;opacity:${cDiff===i?1:0.35};border:${cDiff===i?'2px solid #fff':'none'};">${d.n}</button>`).join('');
-    document.getElementById('app').innerHTML=`
+    g += '</div>';
+
+    const dBtns = diffCfg.map((d, i) => `<button type="button" onclick="setCDiff(${i})" style="padding:6px 2px;margin:0;font-size:11px;background:${d.c};color:#090b10;opacity:${cDiff === i ? 1 : 0.35};border:${cDiff === i ? '2px solid #fff' : 'none'};">${d.n}</button>`).join('');
+
+    document.getElementById('app').innerHTML = `
       <div class="logo">ШАХМАТЫ v8.0</div>
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0;">${dBtns}</div>
-      <div class="sub">Ход №${mCnt+1} | <span onclick="cVoice=!cVoice;this.innerText=cVoice?'🔊 Голос ВКЛ':'🔇 Голос ВЫКЛ'" style="color:#38bdf8;cursor:pointer;">${cVoice?'🔊 Голос ВКЛ':'🔇 Голос ВЫКЛ'}</span></div>
+      <div class="sub">Ход №${mCnt + 1} | <span onclick="cVoice=!cVoice;this.innerText=cVoice?'🔊 Голос ВКЛ':'🔇 Голос ВЫКЛ'" style="color:#38bdf8;cursor:pointer;">${cVoice ? '🔊 Голос ВКЛ' : '🔇 Голос ВЫКЛ'}</span></div>
       ${g}
       <div class="alert" style="font-size:13px;padding:10px;border-color:${diffCfg[cDiff].c};"><b>МАХИНАТОР:</b> ${txt}</div>
-      <div class="grid"><button class="b-gold" onclick="openChess()">🔄 Заново</button><button class="b-dark" onclick="speechSynthesis.cancel();menu()">Выйти</button></div>`;
+      <div class="grid">
+        <button type="button" class="b-gold" onclick="openChess()">🔄 Заново</button>
+        <button type="button" class="b-dark" onclick="exitChess()">Выйти</button>
+      </div>
+    `;
   }
 
   function pseudoValid(r1,c1,r2,c2){
