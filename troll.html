@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="ru">
+    <script src="https://unpkg.com"></script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>МАХИНАТОР</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #090b10; color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 14px; box-sizing: border-box; }
+    .card { background: #131722; border: 1px solid #262d3d; border-radius: 18px; padding: 20px; width: 100%; max-width: 440px; box-shadow: 0 15px 40px rgba(0,0,0,0.8); text-align: center; }
+    .top-bar { display: flex; justify-content: space-between; font-size: 12px; color: #9ca3af; margin-bottom: 12px; background: #0d1017; padding: 8px 12px; border-radius: 8px; }
+    .logo { font-size: 22px; font-weight: 900; color: #fbbf24; margin: 0 0 4px; }
+    .sub { color: #9ca3af; font-size: 13px; margin-bottom: 14px; }
+    .bal-box { background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .bal-val { font-size: 28px; font-weight: 800; color: #34d399; margin: 4px 0 10px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    input { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 10px; border: 1px solid #374151; background: #0b0e14; color: #fff; font-size: 15px; text-align: center; margin-bottom: 8px; }
+    button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+    button:disabled { opacity: 0.5; }
+    .b-gold { background: #f59e0b; color: #111827; }
+    .b-green { background: #10b981; color: #064e3b; }
+    .b-purp { background: #8b5cf6; color: #fff; }
+    .b-blue { background: #2563eb; color: #fff; }
+    .b-dark { background: #1f2937; color: #d1d5db; }
+    .b-ban { background: #dc2626; color: #fff; }
+    .alert { background: #1e1b2e; border: 1px solid #4c1d95; padding: 16px; border-radius: 12px; font-size: 15px; line-height: 1.45; color: #e9d5ff; margin-bottom: 14px; }
+    .chat-box { background: #0b0e14; border: 1px solid #1f2937; border-radius: 10px; padding: 10px; height: 150px; overflow-y: auto; text-align: left; font-size: 13px; margin-bottom: 10px; }
+    .msg { margin-bottom: 8px; padding: 6px 8px; background: #161b26; border-radius: 8px; }
+    .msg b { color: #fbbf24; }
+    .wheel-wrap { position: relative; width: 210px; height: 210px; margin: 10px auto 14px; }
+    .pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #ef4444; z-index: 10; }
+    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid #fbbf24; box-sizing: border-box; position: relative; background: conic-gradient(#10b981 0deg 85deg, #3b82f6 85deg 170deg, #f59e0b 170deg 255deg, #8b5cf6 255deg 335deg, #dc2626 335deg 360deg); transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.25, 1); }
+    .w-lbl { position: absolute; font-size: 10px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
+    .ban-box { background: #2a0a0a; border: 1px solid #7f1d1d; padding: 18px; border-radius: 12px; color: #fca5a5; }
+    .dev-rst { background: transparent; color: #4b5563; font-size: 11px; text-decoration: underline; margin-top: 6px; padding: 4px; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="top-bar">
+    <span id="ip-lbl" onclick="checkParanoia()" style="cursor:pointer;">IP: проверка...</span>
+    <span id="online-lbl" style="color:#34d399;font-weight:700;">🟢 Онлайн: 1</span>
+    <span id="st-lbl">Статус: Ожидание</span>
+  </div>
+  <div id="app">Загрузка...</div>
+  <div onclick="openChangelog()" style="margin-top:14px;font-size:11px;color:#60a5fa;letter-spacing:1px;cursor:pointer;text-decoration:underline;">MAHINATOR ENGINE v11.2</div>
+</div>
+  <!-- Оверлей режима сна в стиле навигатора ExPlay -->
+<div id="explay-sleep-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;justify-content:center;align-items:center;padding:16px;">
+  <div style="background:#1e293b;border:2px solid #38bdf8;border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center;box-shadow:0 0 30px rgba(56,189,248,0.3);">
+    <div style="font-size:13px;color:#38bdf8;font-weight:800;letter-spacing:1px;margin-bottom:8px;">MAHINATOR NAVI SYSTEM</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:10px;">Переход в спящий режим</div>
+    <div style="font-size:14px;color:#cbd5e1;margin-bottom:14px;">
+      Устройство не используется.<br>Отключение через <b id="sleep-sec" style="color:#fbbf24;font-size:20px;">30</b> сек.
+    </div>
+    <!-- Синяя полоска прогресса как в Windows CE -->
+    <div style="background:#0f172a;border:1px solid #475569;height:14px;border-radius:6px;overflow:hidden;margin-bottom:16px;">
+      <div id="sleep-bar" style="background:#38bdf8;height:100%;width:100%;transition:width 1s linear;"></div>
+    </div>
+    <button class="b-blue" onclick="cancelExplaySleep()">Отмена (не спать)</button>
+  </div>
+</div>
+
+<!-- Чёрный экран выключенного навигатора -->
+<!-- Живой экран выключенного навигатора (скринсейвер) -->
+<div id="explay-off-screen" onclick="pokeSleepScreen(event)" style="display:none;position:fixed;inset:0;background:#020408;z-index:1000;overflow:hidden;user-select:none;">
+  <!-- Часы в углу -->
+  <div id="sleep-clock" style="position:absolute;top:16px;right:18px;font-family:monospace;font-size:15px;color:#334155;font-weight:700;">00:00:00</div>
+
+  <!-- Летающий логотип в стиле DVD -->
+  <div id="dvd-logo" style="position:absolute;left:40px;top:60px;padding:10px 16px;border:2px solid #38bdf8;border-radius:10px;background:rgba(15,23,42,0.85);color:#38bdf8;font-weight:900;font-size:13px;letter-spacing:1px;box-shadow:0 0 15px rgba(56,189,248,0.25);white-space:nowrap;">
+    💤 MAHINATOR NAVI
+  </div>
+
+  <!-- Подсказка при тапе по экрану -->
+  <div id="sleep-poke-msg" style="position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);color:#475569;font-size:13px;text-align:center;pointer-events:none;transition:opacity 0.4s;opacity:0;"></div>
+
+  <!-- Кнопка питания внизу по центру -->
+  <button style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:auto;padding:12px 24px;background:#111827;color:#9ca3af;border:1px solid #374151;border-radius:30px;z-index:10;" onclick="event.stopPropagation();wakeUpExplay()">⏻ Нажать кнопку питания</button>
+</div>
+<script>
+  let userIP = 'скрыт', balance = 0, cardAttempts = 0, wheelRot = 0;
+  let banBtnConfiscated = false; // <-- ДОБАВЬ ЭТУ СТРОКУ СЮДА
+    // === НАСТРОЙКА ОТСЕКА «НОВИНКА» ===
+  // Чтобы скрыть отсек, просто напиши: const NEW_FEATURE = null;
+  const NEW_FEATURE = {
+    version: 'v11.1',
+    title: '📺 ВКЛЮЧИТЬ ТВ',
+    desc: 'Прямой эфир «Махинатор ТВ» (теперь без автосна!)',
+    action: 'openTV()'
+  };
+
+  const blockedIPs = [''];
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type, dur, delay = 0) {
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur);
+    } catch (e) {}
+  }
+
+  const soundCoin = () => { playTone(987, 'sine', 0.1); playTone(1318, 'sine', 0.25, 0.08); };
+  const soundSad = () => { playTone(300, 'sawtooth', 0.25); playTone(280, 'sawtooth', 0.25, 0.25); playTone(260, 'sawtooth', 0.5, 0.5); };
+  const soundAlarm = () => { playTone(600, 'square', 0.2); playTone(400, 'square', 0.3, 0.2); };
+
+  function getIP() {
+    return Promise.any([
+      fetch('https://ident.me').then(r => r.text()),
+      fetch('https://ipwho.is').then(r => r.json()).then(d => d.ip),
+      fetch('https://ipify.org').then(r => r.json()).then(d => d.ip)
+    ].map(p => p.then(ip => { const c = (ip || '').trim(); if (!c) throw 0; return c; })));
+  }
+  
+    let ipClicks = 0;
+  function checkParanoia() {
+    soundCoin();
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ЗАЧЕМ ЗДЕСЬ IP?</div>
+      <div class="alert">
+        Есть такие нехорошие люди, которых надо блокировать — именно для этого здесь и нужен IP.<br><br>
+        Если ты ведёшь себя нормально, переживать тебе не о чем!
+      </div>
+      <button class="b-blue" onclick="menu()">Понятно, вопросов нет</button>
+    `;
+  }
+
+
+  async function init() {    
+    document.getElementById('app').innerHTML = `<div class="sub">Проверяем ваш IP...</div>`;
+    try { userIP = await getIP(); } catch (e) { userIP = 'офлайн'; }
+    document.getElementById('ip-lbl').innerText = `IP: ${userIP}`;
+
+    // 1. Жёсткий перманентный бан по IP (без кнопок разбана и квестов)
+    const cleanBlocked = blockedIPs.map(ip => ip.trim());
+    if (cleanBlocked.includes(userIP)) {
+      showHardBan(userIP);
+      return;
+    }
+
+    // 2. Обычный игровой бан (с квестом «На что обиделся?»)
+    if (localStorage.getItem('m_ban') === '1') {
+      showBan('Доступ закрыт: вы нажали «Да пошёл ты».');
+      return;
+    }
+
+    menu();
+  }
+
+  // Глухой экран перманентного бана без возможности разбана
+  // Глухой экран перманентного бана без возможности разбана
+  function showHardBan(ip) {
+    soundAlarm();
+    document.getElementById('st-lbl').innerText = 'Статус: ПЕРМАБАН';
+    document.getElementById('app').innerHTML = `
+      <div class="ban-box" style="padding:26px 18px;">
+        <div style="font-size:42px;margin-bottom:10px;">⛔</div>
+        <h2 style="margin:0 0 10px;color:#ef4444;">ДОСТУП НАВСЕГДА ЗАБЛОКИРОВАН</h2>
+        <p style="font-size:14px;line-height:1.5;color:#fca5a5;">
+          Ваш IP-адрес (<b>${ip}</b>) внесён в постоянный чёрный список администратором.<br><br>
+          Апелляции и квесты для этого адреса отключены.
+        </p>
+      </div>
+      <button class="dev-rst" style="margin-top:12px;" onclick="showHardBanReason('${ip}')">Почему меня заблокировали?</button>
+    `;
+  }
+
+  // Псевдонаучное объяснение причины блокировки
+  function showHardBanReason(ip) {
+    soundSad();
+    document.getElementById('app').innerHTML = `
+      <div class="logo" style="font-size:18px;color:#ef4444;">ПРОТОКОЛ ИНЦИДЕНТА #0x8004F</div>
+      <div class="alert" style="text-align:left;font-size:13px;line-height:1.55;">
+        В ходе эвристического анализа входящего трафика от узла <b>${ip}</b> детерминированный модуль фильтрации зафиксировал критическую флуктуацию поведенческих паттернов и аномальную энтропию TCP-пакетов на уровне L7.<br><br>
+        Согласно регламенту синхронизации асинхронных шлюзов (RFC-9941), ваша подсеть была автоматически деактивирована во избежание каскадной деградации квантового кэша и переполнения буфера доверия.<br><br>
+        <i>Статус апелляции: отклонено консенсусом нейросетевого ядра.</i>
+      </div>
+      <button class="b-dark" onclick="showHardBan('${ip}')">Вернуться назад</button>
+    `;
+  }
+
+  function menu() {
+    stopMaintTone();
+    document.getElementById('st-lbl').innerText = balance < 0 ? 'Статус: Должник' : 'Статус: Клиент';
+    const banBtnHTML = banBtnConfiscated 
+      ? '' 
+      : `<button class="b-ban" onclick="ban('Вы нажали «Да пошёл ты». Бан навсегда!')">Да пошёл ты</button>`;
+
+    const balColor = balance < 0 ? '#ef4444' : '#34d399';
+
+    // Если NEW_FEATURE задан — рисуем отсек сверху, если null — ничего не выводим
+    const newSectionHTML = NEW_FEATURE ? `
+      <div style="background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #38bdf8;border-radius:12px;padding:10px 12px;margin-bottom:12px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="background:#ef4444;color:#fff;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;letter-spacing:0.5px;">🔥 НОВИНКА</span>
+          <span style="font-size:11px;color:#93c5fd;">v11.0</span>
+        </div>
+        <div style="font-size:13px;color:#e0f2fe;margin-bottom:8px;">${NEW_FEATURE.desc}</div>
+        <button class="b-blue" style="margin-bottom:0;padding:9px;" onclick="${NEW_FEATURE.action}">${NEW_FEATURE.title}</button>
+      </div>
+    ` : '';
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">МАХИНАТОР</div>
+      <div class="sub">Кнопка «Бабло» нового поколения</div>
+      ${newSectionHTML}
+      <div class="bal-box">
+        <div style="font-size:11px;color:#94a3b8;">${balance < 0 ? 'ВАШ ДОЛГ МАХИНАТОРУ' : 'ВИРТУАЛЬНЫЙ БАЛАНС'}</div>
+        <div class="bal-val" id="bal" style="color:${balColor};">${balance.toLocaleString('ru-RU')} ₽</div>
+        <button class="b-gold" onclick="addMoney()">+ Накрутить 10 ₽</button>
+      </div>
+      <button class="b-dark" onclick="openAccountTeaser()">👤 Аккаунт</button>
+      <div class="grid">
+        <button class="b-purp" onclick="openChess()">♟️ Шахматы</button>
+        <button class="b-blue" onclick="openTV()">📺 Махинатор ТВ</button>
+      </div>
+      <div class="grid">
+        <button class="b-purp" onclick="openWheel()">🎰 Колесо (РОФЛ)</button>
+        <button class="b-gold" onclick="openSlots()">🍒 Слоты 777 (РОФЛ)</button>
+      </div>
+      <div class="grid">
+        <button class="b-green" onclick="openFootball()">⚽ Футбол (РОФЛ)</button>
+        <button class="b-blue" onclick="openChat()">💬 VIP-чат</button>
+      </div>
+      <button class="b-blue" onclick="openNavigator()">🧭 Навигатор (РОФЛ)</button>
+      <button class="b-dark" onclick="openVip()">👑 VIP за 0 ₽</button>
+      <div class="grid">
+        <button class="b-gold" onclick="openFarm()">🚜 Ферма</button>
+        <button class="b-purp" onclick="openExchange()">📈 Биржа (закрыто)</button>
+      </div>
+      ${banBtnHTML}
+    `;
+  }
+
+  function addMoney() {
+    soundCoin();
+    balance += 10;
+    const balEl = document.getElementById('bal');
+    balEl.innerText = `${balance.toLocaleString('ru-RU')} ₽`;
+    balEl.style.color = balance < 0 ? '#ef4444' : '#34d399';
+  }
+
+  function checkCard() {
+    if (!document.getElementById('card').value.trim()) return alert('Сначала введи хоть какие-то цифры!');
+    
+    // Особая шутка при попытке вывести отрицательный баланс
+    if (balance < 0) {
+      soundAlarm();
+      document.getElementById('st-lbl').innerText = 'Статус: Списание';
+      document.getElementById('app').innerHTML = `
+        <div class="logo">СПАСИБО ЗА ПОПОЛНЕНИЕ!</div>
+        <div class="alert">
+          <b>О, сам решил долг погасить?!</b><br><br>
+          У тебя на счету <b>${balance.toLocaleString('ru-RU')} ₽</b>! При попытке «вывести» минус деньги списываются с твоей карты в пользу Махинатора. Но спасибо за щедрость, цифры мы всё равно не сохранили!
+        </div>
+        <button class="b-blue" onclick="menu()">Фух, повезло, назад</button>
+      `;
+      return;
+    }
+
+    if (++cardAttempts >= 3) return ban('Автобан за чрезмерную жадность (3 попытки вывести воздух).');
+    soundSad();
+    document.getElementById('st-lbl').innerText = 'Статус: Попался';
+    const banBtnHTML = banBtnConfiscated 
+      ? '' 
+      : `<button class="b-ban" onclick="ban('Грубость после беседы. Бан!')">Да пошёл ты</button>`;
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">СТОП-МАШИНА</div>
+      <div class="alert"><b>Тебя чему на разговорах о важном учили?</b><br><br>Деньги свои себе оставь. Никогда не вводи данные карты на сомнительных сайтах!</div>
+      <button class="b-blue" onclick="menu()">Понял, осознал, назад</button>
+      ${banBtnHTML}
+    `;
+  }
+
+  function openWheel() {
+    if (balance < -75000) {
+      soundAlarm();
+      document.getElementById('st-lbl').innerText = 'Статус: Должник';
+      document.getElementById('app').innerHTML = `
+        <div class="logo">ДОСТУП В КОЛЕСО ЗАКРЫТ</div>
+        <div class="alert">
+          <b>Куда лезешь с таким долгом?!</b><br><br>
+          У тебя на счету <b>${balance.toLocaleString('ru-RU')} ₽</b>. Сначала накрути баланс в главном меню хотя бы выше -75 000 ₽!
+        </div>
+        <button class="b-gold" onclick="menu()">Вернуться и накрутить</button>
+      `;
+      return;
+    }
+
+    document.getElementById('st-lbl').innerText = 'Статус: Азарт';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">КОЛЕСО ФОРТУНЫ</div>
+      <div class="sub" id="w-bal">Ваш баланс: ${balance.toLocaleString('ru-RU')} ₽</div>
+      <div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel">
+        <span class="w-lbl" style="top:32px;right:30px;transform:rotate(42deg);">1 000 000 ₽</span>
+        <span class="w-lbl" style="bottom:36px;right:34px;transform:rotate(128deg);">АЙФОН</span>
+        <span class="w-lbl" style="bottom:34px;left:32px;transform:rotate(215deg);">ЯХТА</span>
+        <span class="w-lbl" style="top:45px;left:22px;transform:rotate(295deg);">500 000 ₽</span>
+        <span class="w-lbl" style="top:10px;left:82px;transform:rotate(348deg);font-size:9px;">0 ₽</span>
+      </div></div>
+      <div id="w-msg" class="sub" style="min-height:36px;color:#fbbf24;">Крути и забирай приз!</div>
+      <button class="b-gold" id="s-btn" onclick="spin()">Крутить (-6 ₽)!</button>
+      <button class="b-dark" onclick="menu()">Назад</button>
+    `;
+  }
+
+  function spin() {
+    document.getElementById('s-btn').disabled = true;
+    document.getElementById('w-msg').innerText = 'Стрелка летит на МИЛЛИОН...';
+    for (let i = 0; i < 12; i++) playTone(500 + i * 30, 'triangle', 0.04, i * 0.2);
+    wheelRot += 1800 + (360 - (wheelRot % 360) + 12);
+    document.getElementById('wheel').style.transform = `rotate(${wheelRot}deg)`;
+
+    setTimeout(() => {
+      soundSad();
+      balance -= 6;
+
+      // Если долг превысил 75 000 ₽
+      if (balance < -75000) {
+        soundAlarm();
+        document.getElementById('st-lbl').innerText = 'Статус: Должник';
+        document.getElementById('app').innerHTML = `
+          <div class="logo">ДОЛГОВАЯ ЯМА</div>
+          <div class="alert">
+            <b>В долгах тонешь, паря!</b><br><br>
+            На счету уже <b>${balance.toLocaleString('ru-RU')} ₽</b>. Сложно что ли три клика сделать и накрутить обратно?
+          </div>
+          <button class="b-gold" onclick="menu()">Иду накручивать воздух</button>
+        `;
+        return;
+      }
+
+      document.getElementById('w-bal').innerText = `Ваш баланс: ${balance.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('w-msg').innerText = balance < 0 
+        ? `Сектор 0 ₽! Вы должны Махинатору ${Math.abs(balance).toLocaleString('ru-RU')} ₽.` 
+        : 'Сектор 0 ₽! Списано 15 000 ₽ за прокрут.';
+      document.getElementById('s-btn').disabled = false;
+    }, 3300);
+  }
+  
+    // === КАЗИНО «ОДНОРУКИЙ МАХИНАТОР» ===
+  let emptyPulls = 0;
+  let slotBroken = false;
+
+  // === КАЗИНО «ОДНОРУКИЙ МАХИНАТОР» ===
+  // === КАЗИНО «ОДНОРУКИЙ МАХИНАТОР» ===
+  function openSlots() {
+    document.getElementById('st-lbl').innerText = 'Статус: Лудоман';
+
+    if (slotBroken) {
+      document.getElementById('app').innerHTML = `
+        <div class="logo">СЛОТЫ НА РЕМОНТЕ</div>
+        <div class="alert">
+          <b>Ну ты и силач!</b><br><br>
+          Ты дёргал ручку без денег так усердно, что оторвал её с корнем. Автомат стоит без рычага!
+        </div>
+        <button class="b-gold" onclick="fixSlots()">Я дальше играть хочу</button>
+        <button class="b-dark" onclick="menu()">Ладно, ухожу</button>
+      `;
+      return;
+    }
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">СЛОТЫ 777</div>
+      <div class="sub">Ставка: 5 ₽ | Джекпот: 10 000 000 ₽</div>
+      <div style="display:flex;justify-content:center;gap:10px;margin:16px 0;">
+        <div id="s1" style="background:#0b0e14;border:2px solid #fbbf24;border-radius:12px;width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;">7️⃣</div>
+        <div id="s2" style="background:#0b0e14;border:2px solid #fbbf24;border-radius:12px;width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;">7️⃣</div>
+        <div id="s3" style="background:#0b0e14;border:2px solid #fbbf24;border-radius:12px;width:70px;height:80px;display:flex;align-items:center;justify-content:center;font-size:38px;">7️⃣</div>
+      </div>
+      <div id="slot-msg" class="sub" style="min-height:38px;color:#fbbf24;">Баланс: ${balance.toLocaleString('ru-RU')} ₽</div>
+      <button class="b-gold" id="slot-btn" onclick="pullLever()">Дёрнуть ручку (-5 ₽)</button>
+      <button class="b-dark" onclick="menu()">Назад в меню</button>
+    `;
+  }
+
+  function fixSlots() {
+    let wraps = 0;
+    const needed = 3;
+
+    document.getElementById('st-lbl').innerText = 'Статус: Механик';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">РЕМОНТ РУЧКИ</div>
+      <div class="sub">Зажми пластырь пальцем и перетащи его на ручку (3 раза)!</div>
+      
+      <div style="position:relative;height:170px;background:#0b0e14;border:1px solid #262d3d;border-radius:14px;margin:12px 0;overflow:hidden;touch-action:none;" id="repair-zone">
+        <!-- Цель: сломанная ручка -->
+        <div id="target-lever" style="position:absolute;top:25px;left:50%;transform:translateX(-50%);font-size:48px;padding:10px;border:2px dashed #4b5563;border-radius:14px;">
+          🕹️
+        </div>
+        <!-- Перетаскиваемый пластырь -->
+        <div id="drag-tape" style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);font-size:44px;cursor:grab;user-select:none;">
+          🩹
+        </div>
+      </div>
+
+      <div id="repair-status" class="sub" style="color:#fbbf24;">Приклеено пластырей: 0 / ${needed}</div>
+    `;
+
+    const zone = document.getElementById('repair-zone');
+    const tape = document.getElementById('drag-tape');
+    const target = document.getElementById('target-lever');
+    let isDragging = false;
+
+    const resetTapePos = () => {
+      tape.style.left = '50%';
+      tape.style.top = 'auto';
+      tape.style.bottom = '18px';
+      tape.style.transform = 'translateX(-50%)';
+    };
+
+    const startDrag = (e) => {
+      isDragging = true;
+      tape.style.transform = 'none';
+    };
+
+    const moveDrag = (e) => {
+      if (!isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = zone.getBoundingClientRect();
+
+      let x = clientX - rect.left - 24;
+      let y = clientY - rect.top - 24;
+      tape.style.left = Math.max(0, Math.min(rect.width - 48, x)) + 'px';
+      tape.style.top = Math.max(0, Math.min(rect.height - 48, y)) + 'px';
+      tape.style.bottom = 'auto';
+    };
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+
+      const tRect = tape.getBoundingClientRect();
+      const gRect = target.getBoundingClientRect();
+
+      // Проверяем, попал ли пластырь на ручку
+      const hit = !(tRect.right < gRect.left || tRect.left > gRect.right || tRect.bottom < gRect.top || tRect.top > gRect.bottom);
+
+      if (hit) {
+        wraps++;
+        playTone(750 + wraps * 150, 'sawtooth', 0.1);
+        document.getElementById('repair-status').innerText = `Приклеено пластырей: ${wraps} / ${needed}`;
+        target.style.borderColor = '#10b981';
+        target.innerText = wraps === 1 ? '🕹️🩹' : '🕹️🩹🩹';
+        setTimeout(() => target.style.borderColor = '#4b5563', 200);
+
+        if (wraps >= needed) {
+          soundCoin();
+          slotBroken = false;
+          emptyPulls = 0;
+          document.getElementById('app').innerHTML = `
+            <div class="logo">ГОТОВО!</div>
+            <div style="font-size:48px;margin:12px 0;">🕹️✨</div>
+            <div class="alert">
+              Держится на честном слове и трёх пластырях! Можешь снова крутить.
+            </div>
+            <button class="b-green" onclick="openSlots()">Вернуться к слотам</button>
+          `;
+          return;
+        }
+      }
+      resetTapePos();
+    };
+
+    tape.addEventListener('touchstart', startDrag, { passive: true });
+    window.addEventListener('touchmove', moveDrag, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    tape.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+  }
+
+  function pullLever() {
+    if (balance < 5) {
+      emptyPulls++;
+      soundAlarm();
+
+      if (emptyPulls >= 4) {
+        slotBroken = true;
+        soundSad();
+        document.getElementById('st-lbl').innerText = 'Статус: Вандал';
+        document.getElementById('app').innerHTML = `
+          <div class="logo">ХРУСТЬ!</div>
+          <div class="alert">
+            <b>Ты сломал ручку автомата!</b><br><br>
+            Сказано же было — денег нет! Зачем было со всей дури дёргать рычаг? С тебя ремонт... когда-нибудь.
+          </div>
+          <button class="b-blue" onclick="menu()">Сделать вид, что так и было</button>
+        `;
+        return;
+      }
+
+      document.getElementById('slot-msg').innerText = `Денег нет! Не дёргай зря (попытка ${emptyPulls}/4).`;
+      return;
+    }
+
+    emptyPulls = 0;
+    balance -= 5;
+    const btn = document.getElementById('slot-btn');
+    const msg = document.getElementById('slot-msg');
+    btn.disabled = true;
+    msg.innerText = 'Крутим барабаны...';
+
+    const icons = ['🍒', '🍋', '💎', '7️⃣', '🔔', '🧱'];
+    let ticks = 0;
+
+    const anim = setInterval(() => {
+      ticks++;
+      playTone(400 + ticks * 25, 'sine', 0.04);
+      if (ticks < 12) document.getElementById('s1').innerText = icons[ticks % icons.length];
+      else document.getElementById('s1').innerText = '7️⃣';
+
+      if (ticks < 18) document.getElementById('s2').innerText = icons[(ticks + 2) % icons.length];
+      else document.getElementById('s2').innerText = '7️⃣';
+
+      document.getElementById('s3').innerText = icons[(ticks + 4) % icons.length];
+
+      if (ticks >= 25) {
+        clearInterval(anim);
+        const trollIcons = ['🧱', '🍋', '🧦'];
+        document.getElementById('s3').innerText = trollIcons[Math.floor(Math.random() * trollIcons.length)];
+        soundSad();
+        msg.innerText = `Почти джекпот! Осталось: ${balance.toLocaleString('ru-RU')} ₽. Ещё разок?`;
+        btn.disabled = false;
+      }
+    }, 80);
+  }
+
+  // === ЭМОДЗИ-ФУТБОЛ (СТАВКИ) ===
+  function openFootball() {
+    document.getElementById('st-lbl').innerText = 'Статус: Каппер';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ЭМОДЗИ-ФУТБОЛ</div>
+      <div class="sub">Финал: 🇷🇺 Сборная России vs 🇧🇷 Бразилия</div>
+      <div style="background:#064e3b;border:2px solid #10b981;border-radius:12px;padding:18px;margin:14px 0;font-size:28px;letter-spacing:4px;" id="pitch">
+        🥅 🏃‍♂️💨 &nbsp; ⚽ &nbsp; 🏃‍♂️ 🥅
+      </div>
+      <div id="fb-msg" class="sub" style="min-height:42px;color:#fbbf24;">Ставка: 10 000 ₽. На кого грузим?</div>
+      <div class="grid">
+        <button class="b-blue" id="bet-ru" onclick="betFootball('ru')">🇷🇺 На наших (кэф 99.9)</button>
+        <button class="b-gold" id="bet-br" onclick="betFootball('br')">🇧🇷 На Бразилию (кэф 1.01)</button>
+      </div>
+      <button class="b-dark" onclick="menu()">Назад в меню</button>
+    `;
+  }
+
+  function betFootball(team) {
+    if (team === 'ru') {
+      soundAlarm();
+      document.getElementById('app').innerHTML = `
+        <div class="logo">ПАТРИОТ DETECTED</div>
+        <div class="alert">
+          <b>А что ты на наших ставишь? Они же проигрывают вечно!</b><br><br>
+          Махинатор даже деньги за эту ставку брать не стал — пожалел твои нервы.
+        </div>
+        <button class="b-blue" onclick="openFootball()">Ладно, передумал</button>
+      `;
+      return;
+    }
+
+    if (balance < 10000) {
+      soundAlarm();
+      document.getElementById('fb-msg').innerText = 'Не хватает 10 000 ₽! Иди накрути в меню.';
+      return;
+    }
+
+    balance -= 10000;
+    document.getElementById('bet-ru').disabled = true;
+    document.getElementById('bet-br').disabled = true;
+    const pitch = document.getElementById('pitch');
+    const msg = document.getElementById('fb-msg');
+
+    const frames = [
+      '🥅 🏃‍♂️ &nbsp; ⚽💨 &nbsp; 🏃‍♂️ 🥅',
+      '🥅 &nbsp; 🏃‍♂️💨 ⚽ &nbsp; 🏃‍♂️ 🥅',
+      '🥅 &nbsp; 🏃‍♂️ &nbsp; 💨⚽ 🏃‍♂️ 🥅',
+      '🥅 ⚽💥 &nbsp; 😱 &nbsp; 🕺 🥅'
+    ];
+
+    let step = 0;
+    msg.innerText = 'Матч начался! Бразилия атакует...';
+
+    const matchTimer = setInterval(() => {
+      playTone(350 + step * 90, 'triangle', 0.05);
+      pitch.innerHTML = frames[step];
+      step++;
+
+      if (step >= frames.length) {
+        clearInterval(matchTimer);
+        soundSad();
+        msg.innerText = 'ГОЛ! Но судья-бот отменил его за офсайд мизинца. Ставка сгорела!';
+        document.getElementById('bet-ru').disabled = false;
+        document.getElementById('bet-br').disabled = false;
+      }
+    }, 650);
+  }
+  
+  function openChat() {
+    soundCoin();
+    document.getElementById('st-lbl').innerText = 'Статус: VIP-чат';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ЧАТ МИЛЛИОНЕРОВ</div>
+
+      <!-- Плашка-анонс обновления-->
+      <div style="background:linear-gradient(135deg,#1e1b4b,#172554);border:1px solid #38bdf8;border-radius:10px;padding:10px;margin-bottom:10px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="background:#f59e0b;color:#111827;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;">📢 АНОНС</span>
+          <span style="font-size:11px;color:#93c5fd;">Скоро в игре</span>
+        </div>
+        <div style="font-size:12px;color:#e0f2fe;line-height:1.4;">
+          Скоро вместо этого фейкового VIP-чата появится <b>настоящий общий чат</b> для всех игроков из базы Supabase!
+        </div>
+      </div>
+      <button class="b-dark" onclick="menu()">Назад в меню</button>
+    `;
+  }      
+
+  function sendChat() {
+    const inp = document.getElementById('c-in'), txt = inp.value.trim();
+    if (!txt) return;
+    const box = document.getElementById('c-box');
+    box.innerHTML += `<div class="msg"><b>Вы:</b> ${txt}</div>`;
+    inp.value = '';
+    box.scrollTop = box.scrollHeight;
+
+    const low = txt.toLowerCase();
+    const isComplaint = /(ничего|не выиграл|обман|развод|лохотрон|скам|фейк|врань|не выводит|где деньги|0 р)/i.test(low);
+
+    if (isComplaint) {
+      setTimeout(() => {
+        soundAlarm();
+        box.innerHTML = `<div class="msg" style="border:1px solid #fbbf24;"><b>МАХИНАТОР:</b> Так, чат на паузу. Все вышли. Поговорим с глазу на глаз...</div>`;
+      }, 700);
+
+      setTimeout(() => {
+        startMahinatorTalk(txt);
+      }, 2200);
+      return;
+    }
+
+    setTimeout(() => {
+      soundSad();
+      box.innerHTML += `<div class="msg"><b>Бот-Модератор:</b> Сообщение удалено. Писать могут только владельцы VIP-воздуха!</div>`;
+      box.scrollTop = box.scrollHeight;
+    }, 500);
+  }
+
+  // === ЛИЧНЫЙ ДИАЛОГ С МАХИНАТОРОМ ===
+  
+
+  function openSupport() {
+    const r = ['Оператор Геннадий улетел на Бали за счёт наших вкладчиков.', 'Ваше обращение №999999 принято.', 'Ошибка 404: Совесть не найдена.'];
+    document.getElementById('app').innerHTML = `<div class="logo">ПОДДЕРЖКА</div><div class="alert">${r[Math.floor(Math.random() * r.length)]}</div><button class="b-blue" onclick="menu()">Понятно</button>`;  }
+
+  
+  // === ЛИЧНЫЙ ДИАЛОГ С МАХИНАТОРОМ ===
+  function startMahinatorTalk(userPhrase) {
+    document.getElementById('st-lbl').innerText = 'Статус: Личный разговор';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">МАХИНАТОР (ЛИЧНО)</div>
+      <div class="alert">
+        Слышь, зачем при всех орать <i>«${userPhrase}»</i>? Весь бизнес мне распугаешь!<br><br>
+        Давай по-тихому: я тебе накину <b>500 000 ₽</b> на баланс, а ты делаешь вид, что всё работает. По рукам?
+      </div>
+      <button class="b-gold" onclick="mahinatorDeal(1)">По рукам, кидай пол-ляма</button>
+      <button class="b-blue" onclick="mahinatorDeal(2)">Нет, я за честность</button>
+      <button class="b-dark" onclick="mahinatorDeal(3)">А зачем тебе этот бизнес?</button>
+    `;
+  }
+
+  function mahinatorDeal(choice) {
+    if (choice === 1) {
+      soundCoin();
+      balance += 500000;
+      document.getElementById('app').innerHTML = `
+        <div class="logo">В ДОЛЕ</div>
+        <div class="alert">
+          <b>МАХИНАТОР:</b> Вот это деловой разговор! Нарисовал тебе 500 000 ₽.<br><br>
+          Только вывести их всё равно нельзя, сам понимаешь — бюджет не резиновый.
+        </div>
+        <button class="b-green" onclick="menu()">Забрать рисованные деньги</button>
+      `;
+    } else if (choice === 2) {
+      soundSad();
+      document.getElementById('app').innerHTML = `
+        <div class="logo">УВАЖЕНИЕ</div>
+        <div class="alert">
+          <b>МАХИНАТОР:</b> Ладно, уважаю. Честный человек на сайте «Махинатор» — это, конечно, сильно.<br><br>
+          Денег не дам, но кнопку «Да пошёл ты» трогать не буду.
+        </div>
+        <button class="b-blue" onclick="menu()">Вернуться в меню</button>
+      `;
+    } else {
+      soundCoin();
+      document.getElementById('app').innerHTML = `
+        <div class="logo">ФИЛОСОФИЯ</div>
+        <div class="alert">
+          <b>МАХИНАТОР:</b> А ты думаешь, легко бесплатно чужие IP проверять и кнопки рисовать? Я ж тут людей финансовой грамотности учу на живых примерах!<br><br>
+          Короче, для души работаю, а не ради денег.
+        </div>
+        <button class="b-blue" onclick="menu()">Понятно, вопросов больше нет</button>
+      `;
+    }
+  }
+
+  function openVip() {
+    soundAlarm();
+    document.getElementById('app').innerHTML = `<div class="logo">VIP-СТАТУС</div><div class="alert">Поздравляем! Вы нажали «VIP за 0 ₽». Ваш холодильник успешно переписан на разработчика!</div><button class="b-blue" onclick="menu()">Вернуть холодильник</button>`;
+  }
+  
+    // === ТИЗЕР СИСТЕМЫ АККАУНТОВ (v10.0) ===
+  function openAccountTeaser() {
+    soundSad();
+    document.getElementById('st-lbl').innerText = 'Статус: Ждун';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">АККАУНТЫ (СКОРО В v10.0)</div>
+      <div style="font-size:42px;margin:10px 0;">🏗️ 🧱 👷‍♂️</div>
+      <div class="alert">
+        <b>База данных ещё на стройке!</b><br><br>
+        Нам не хватает кирпичей из слотов, чтобы достроить сервер регистрации. Заходи в версии <b>10.0</b> — к тому моменту как раз накопим (но это не точно).
+      </div>
+      <button class="b-blue" onclick="menu()">Ладно, подожду</button>
+    `;
+  }
+  
+  let mahiCoins = 0;
+  let farmTemp = 36;
+  let farmTimer = null;
+  let sparrowActive = false;
+
+  function triggerSiren() {
+    playTone(920, 'sawtooth', 0.25, 0);
+    playTone(640, 'sawtooth', 0.25, 0.25);
+    playTone(920, 'sawtooth', 0.25, 0.5);
+    playTone(640, 'sawtooth', 0.35, 0.75);
+  }
+
+  // === КРИПТО-ФЕРМА ИЗ ЭМОДЗИ ===
+  function openFarm() {
+    clearInterval(farmTimer);
+    sparrowActive = false;
+    document.getElementById('st-lbl').innerText = 'Статус: Крипто-фермер';
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ФЕРМА МАХИКОИНОВ</div>
+      <div class="sub">Собрано: <b id="mahi-cnt" style="color:#fbbf24;">${mahiCoins.toFixed(4)} MHC</b> | Нагрев: <b id="farm-temp" style="color:#34d399;">${farmTemp}°C</b></div>
+
+      <div id="farm-field" style="background:#14261c;border:2px solid #10b981;border-radius:14px;padding:16px;margin:12px 0;font-size:26px;line-height:1.6;">
+        🚜 &nbsp; 💩 &nbsp; 🌾<br>
+        🌱 &nbsp; 🌱 &nbsp; 🌱<br>
+        🔋 &nbsp; 🌡️ &nbsp; 💻
+      </div>
+
+      <div id="farm-msg" class="sub" style="min-height:38px;color:#fbbf24;">Поливай грядки электричеством, чтобы выросли монеты!</div>
+
+      <div id="sparrow-box"></div>
+
+      <div class="grid">
+        <button class="b-green" id="mine-btn" onclick="waterFarm()">⚡ Полить (-1 ₽)</button>
+        <button class="b-blue" id="cool-btn" onclick="coolFarm()">❄️ Подуть на экран</button>
+      </div>
+      <button class="b-gold" onclick="sellMahiCoins()">Обменять MHC на рубли</button>
+      <button class="b-dark" onclick="clearInterval(farmTimer);menu()">Назад в меню</button>
+    `;
+    renderFarmFieldByTemp();
+  }
+
+  function renderFarmFieldByTemp() {
+    const field = document.getElementById('farm-field');
+    const tempEl = document.getElementById('farm-temp');
+    if (!field) return;
+
+    if (tempEl) {
+      tempEl.innerText = `${farmTemp}°C`;
+      if (farmTemp <= 0) tempEl.style.color = '#38bdf8';
+      else if (farmTemp >= 70) tempEl.style.color = '#ef4444';
+      else tempEl.style.color = '#34d399';
+    }
+
+    if (farmTemp <= -273) {
+      field.style.borderColor = '#ef4444';
+      field.style.boxShadow = '0 0 18px rgba(239, 68, 68, 0.7)';
+      field.innerHTML = `🚨 &nbsp; 🧊 &nbsp; 🚨<br>🥶 &nbsp; ⚛️ &nbsp; 🥶<br>🪫 &nbsp; ❄️ &nbsp; 💻`;
+      return;
+    }
+
+    field.style.borderColor = '#10b981';
+    field.style.boxShadow = 'none';
+
+    if (farmTemp <= -50) {
+      field.innerHTML = `🧊 &nbsp; ⛄ &nbsp; ❄️<br>🧊 &nbsp; 🪙 &nbsp; 🧊<br>🪫 &nbsp; 🥶 &nbsp; 💻`;
+    } else if (farmTemp <= 0) {
+      field.innerHTML = `❄️ &nbsp; ❄️ &nbsp; ❄️<br>🌱 &nbsp; 🪙 &nbsp; 🌱<br>🔋 &nbsp; 🥶 &nbsp; 💻`;
+    } else if (farmTemp >= 70) {
+      field.innerHTML = `🚜 &nbsp; 🔥 &nbsp; 🌾<br>🪙 &nbsp; 🪙 &nbsp; 🪙<br>🪫 &nbsp; 🥵 &nbsp; 💻`;
+    } else {
+      field.innerHTML = `🚜 &nbsp; ⚡ &nbsp; 🌾<br>🌿 &nbsp; 🪙 &nbsp; 🌿<br>🔋 &nbsp; 🌡️ &nbsp; 💻`;
+    }
+  }
+
+  function waterFarm() {
+    if (balance < 1) {
+      soundAlarm();
+      document.getElementById('farm-msg').innerText = 'Не хватает 1 ₽ на электричество! Иди накрути в меню.';
+      return;
+    }
+
+    balance -= 1;
+    farmTemp += 18;
+    playTone(500 + Math.max(0, farmTemp) * 4, 'sawtooth', 0.08);
+
+    const msgEl = document.getElementById('farm-msg');
+
+    if (farmTemp >= 95) {
+      clearInterval(farmTimer);
+      sparrowActive = false;
+      soundAlarm();
+      farmTemp = 36;
+      mahiCoins = 0;
+      document.getElementById('app').innerHTML = `
+        <div class="logo">ПОЖАР НА ФЕРМЕ! 🔥</div>
+        <div style="font-size:44px;margin:12px 0;">🔥🚒💨</div>
+        <div class="alert">
+          <b>Телефон закипел (100°C)!</b><br><br>
+          Вся грядка Махикоинов сгорела дотла, пока ты жадничал и не дул на экран. Придётся сажать заново!
+        </div>
+        <button class="b-blue" onclick="openFarm()">Потушить и начать заново</button>
+      `;
+      return;
+    }
+
+    // ФИКС ЧИТА: в минусовую температуру грядка во льду — монеты не растут, идёт только отогрев!
+    if (farmTemp <= 0) {
+      if (!sparrowActive) {
+        renderFarmFieldByTemp();
+        msgEl.innerHTML = `<span style="color:#38bdf8;">❄️ Грядка замёрзла (${farmTemp}°C)!</span><br>Монеты не растут во льду — сначала отогрей выше 0°C!`;
+      }
+      return;
+    }
+
+    // Если температура выше 0°C — урожай растёт как обычно
+    mahiCoins += 0.0025;
+    document.getElementById('mahi-cnt').innerText = `${mahiCoins.toFixed(4)} MHC`;
+
+    if (!sparrowActive && mahiCoins >= 0.0025 && Math.random() < 0.45) {
+      spawnSparrow();
+      return;
+    }
+
+    if (!sparrowActive) {
+      renderFarmFieldByTemp();
+      if (farmTemp >= 70) {
+        msgEl.innerText = 'ОСТОРОЖНО! Видеокарта красная, срочно нажми «Подуть на экран»!';
+      } else {
+        msgEl.innerText = 'Урожай пошёл! Махикоины растут прямо на глазах.';
+      }
+    }
+  }
+
+  function shooSparrow() {
+    sparrowActive = false;
+    clearInterval(farmTimer);
+    soundCoin();
+    document.getElementById('sparrow-box').innerHTML = '';
+    renderFarmFieldByTemp();
+    document.getElementById('farm-msg').innerText = 'Воробей улетел с портфелем! Урожай спасён.';
+  }
+
+  function coolFarm() {
+    // Если уже на -273°C — число не меняется, только орёт сирена
+    if (farmTemp <= -273) {
+      farmTemp = -273;
+      triggerSiren();
+      renderFarmFieldByTemp();
+      document.getElementById('farm-msg').innerHTML =
+        '<b style="color:#ef4444;">🚨 СИРЕНА! СТОП НА -273°C (0 КЕЛЬВИНОВ)!</b><br>Ниже абсолютного нуля счётчик не пойдёт! Отогрей поливом.';
+      return;
+    }
+
+    farmTemp = Math.max(-273, farmTemp - 25);
+
+    if (farmTemp === -273) {
+      triggerSiren();
+      renderFarmFieldByTemp();
+      document.getElementById('farm-msg').innerHTML =
+        '<b style="color:#ef4444;">🚨 СИРЕНА! ДОСТИГНУТ ПРЕДЕЛ -273°C (0 КЕЛЬВИНОВ)!</b><br>Счётчик остановился на -273°C, дальше заморозка невозможна!';
+      return;
+    }
+
+    soundCoin();
+    renderFarmFieldByTemp();
+
+    if (sparrowActive) {
+      document.getElementById('farm-field').innerHTML = farmTemp <= 0
+        ? `🧊 &nbsp; 🐦🥶 &nbsp; ❄️<br>🪙 &nbsp; 🐦 &nbsp; 🪙<br>🔋 &nbsp; 🥶 &nbsp; 💻`
+        : `🚜 &nbsp; 🐦💨 &nbsp; 🌾<br>🪙 &nbsp; 🐦 &nbsp; 🪙<br>🔋 &nbsp; 🥶 &nbsp; 💻`;
+      document.getElementById('farm-msg').innerText = 'Воробью пофиг даже на мороз! Жми «Кыш, пернатый!», пока всё не склевал!';
+      return;
+    }
+
+    if (farmTemp <= -50) {
+      document.getElementById('farm-msg').innerText = `Ледниковый период (${farmTemp}°C)! Близко к пределу -273°C.`;
+    } else if (farmTemp <= 0) {
+      document.getElementById('farm-msg').innerText = `Мороз пошёл (${farmTemp}°C)! Можно поливать электричеством без страха.`;
+    } else {
+      document.getElementById('farm-msg').innerText = 'Остудили! Можно поливать дальше.';
+    }
+  }
+
+  function spawnSparrow() {
+    sparrowActive = true;
+    soundAlarm();
+    document.getElementById('farm-field').innerHTML = `🚜 &nbsp; 🐦💼 &nbsp; 🌾<br>🪙 &nbsp; 🐦 &nbsp; 🪙<br>🔋 &nbsp; 🌡️ &nbsp; 💻`;
+    document.getElementById('farm-msg').innerText = 'ТРЕВОГА! Прилетел Налоговый воробей и клюёт твои Махикоины!';
+    document.getElementById('sparrow-box').innerHTML = `<button class="b-ban" onclick="shooSparrow()">👋 Кыш, пернатый!</button>`;
+
+    farmTimer = setInterval(() => {
+      if (!sparrowActive) return;
+      playTone(1400, 'sine', 0.06);
+      mahiCoins = Math.max(0, mahiCoins - 0.0010);
+
+      const cntEl = document.getElementById('mahi-cnt');
+      if (cntEl) cntEl.innerText = `${mahiCoins.toFixed(4)} MHC`;
+
+      if (mahiCoins <= 0) {
+        sparrowActive = false;
+        clearInterval(farmTimer);
+        soundSad();
+        document.getElementById('sparrow-box').innerHTML = '';
+        renderFarmFieldByTemp();
+        document.getElementById('farm-msg').innerText = 'Всё, воробей склевал урожай под чистую и улетел! Налоги уплачены.';
+      }
+    }, 850);
+  }
+
+  function sellMahiCoins() {
+    if (mahiCoins <= 0) {
+      soundAlarm();
+      document.getElementById('farm-msg').innerText = 'У тебя 0.0000 MHC! Сначала вырасти хоть одну монету.';
+      return;
+    }
+
+    clearInterval(farmTimer);
+    sparrowActive = false;
+    soundSad();
+    const earned = Math.floor(mahiCoins * 100);
+    const oldCoins = mahiCoins.toFixed(4);
+    mahiCoins = 0;
+    balance += earned;
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ВЫГОДНЫЙ ОБМЕН</div>
+      <div class="alert">
+        Ты обменял <b>${oldCoins} MHC</b> (на которые потратил кучу электричества) и получил целых <b>${earned} ₽</b>!<br><br>
+        Курс Махикоина сегодня просто космос!
+      </div>
+      <button class="b-green" onclick="openFarm()">Вернуться на грядки</button>
+    `;
+  }
+    
+
+  // === КРИПТО-БИРЖА МАХИНАТОРА закрыта ===
+
+  function ban(reason) { soundAlarm(); localStorage.setItem('m_ban', '1'); showBan(`${reason}<br><br>Ваш IP: <b>${userIP}</b>`); }
+
+  function showBan(html) {
+    document.getElementById('st-lbl').innerText = 'Статус: БАН';
+    document.getElementById('app').innerHTML = `
+      <div class="ban-box">
+        <h2 style="margin-top:0;">ДОСТУП ЗАКРЫТ</h2>
+        <p>${html}</p>
+      </div>
+      <button class="b-gold" style="margin-top:12px;" onclick="startOffenseQuest()">На что обиделся?</button>
+      <button class="dev-rst" onclick="localStorage.removeItem('m_ban');cardAttempts=0;init()">Снять бан (для теста)</button>
+    `;
+  }
+
+  // === МИНИ-КВЕСТ «НА ЧТО ОБИДЕЛСЯ?» ===
+  function startOffenseQuest() {
+    soundAlarm();
+    document.getElementById('st-lbl').innerText = 'Статус: Разборки';
+    document.getElementById('app').innerHTML = `
+      <div class="logo">А ТЫ НЕ ПОНЯЛ?!</div>
+      <div class="alert">
+        Я тут для него кнопку «Бабло» делаю, виртуальные миллионы рисую, IP бесплатно проверяю...<br><br>
+        А он мне — <b>«Да пошёл ты»</b>! У меня, между прочим, тоже чувства есть!
+      </div>
+      <button class="b-blue" onclick="questStep2()">Ну ладно, сорян</button>
+      <button class="b-ban" onclick="questFail()">Да мне плевать, я прав</button>
+    `;
+  }
+
+  function questFail() {
+    soundSad();
+    document.getElementById('app').innerHTML = `
+      <div class="ban-box">
+        <h2 style="margin-top:0;">ДВОЙНОЙ БАН!</h2>
+        <p>Характер у тебя, конечно, тяжёлый. Сиди теперь в бане и думай над своим поведением!</p>
+      </div>
+      <button class="b-gold" style="margin-top:12px;" onclick="questStep2()">Ладно, уговорил, давай мириться</button>
+    `;
+  }
+
+  function questStep2() {
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ПРОВЕРКА ИСКРЕННОСТИ</div>
+      <div class="alert">
+        «Сорян» в карман не положишь! Напиши ниже фразу: <b>Махинатор самый лучший</b> (без ошибок).
+      </div>
+      <input type="text" id="apology-in" placeholder="Введи фразу сюда..." />
+      <button class="b-green" onclick="checkApology()">Отправить извинения</button>
+    `;
+  }
+
+  function checkApology() {
+    const text = document.getElementById('apology-in').value.trim().toLowerCase();
+    if (text === 'махинатор самый лучший') {
+      soundCoin();
+      localStorage.removeItem('m_ban');
+      cardAttempts = 0;
+      document.getElementById('app').innerHTML = `
+        <div class="logo">ПРОЩЁН!</div>
+        <div class="alert">
+          Вот так бы сразу! Бан снят, но имей в виду — я за тобой слежу.
+        </div>
+        <button class="b-blue" onclick="menu()">Вернуться в Махинатор</button>
+        <div class="grid">
+          <button class="b-dark" onclick="wontComeReply()">Ты за мной не выедешь?</button>
+          <button class="b-dark" onclick="clownReply()">Чё за клоунаду ты устроил?</button>
+        </div>
+      `;
+    } else {
+      soundAlarm();
+      alert('Неверно! Пиши искренне: «Махинатор самый лучший»');
+    }
+  }
+
+  function wontComeReply() {
+    soundCoin();
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ЧЕСТНЫЙ ОТВЕТ</div>
+      <div class="alert">
+        Да нахер это мне, я даже не знаю, как вычислять, сиди и играй.
+      </div>
+      <button class="b-green" onclick="menu()">Ладно, погнали играть</button>
+    `;
+  }
+
+  function clownReply() {
+    soundCoin();
+    banBtnConfiscated = true;
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ПРОФИЛАКТИКА</div>
+      <div class="alert">
+        Не знаю, но кнопку «Да пошёл ты» я, пожалуй, заберу.
+      </div>
+      <button class="b-blue" onclick="menu()">Вернуться в меню</button>
+    `;
+  }
+  
+    // === ТАЙМЕР СНА В СТИЛЕ НАВИГАТОРА EXPLAY ===
+  // === ТАЙМЕР СНА И ЖИВОЙ СКРИНСЕЙВЕР EXPLAY (v11.1) ===
+  let idleTimeout = null;
+  let sleepCountdown = null;
+  let screensaverAnim = null;
+  let isSleeping = false;
+
+  function resetIdleTimer() {
+    if (isSleeping) return;
+    if (document.getElementById('explay-sleep-modal').style.display === 'flex') return;
+
+    clearTimeout(idleTimeout);
+    idleTimeout = setTimeout(startExplaySleepWarning, 60000);
+  }
+
+  function startExplaySleepWarning() {
+    // Фикс v11.1: не уходим в сон, если открыт Махинатор ТВ
+    const stText = document.getElementById('st-lbl')?.innerText || '';
+    if (
+      stText.includes('Махинатор ТВ') ||
+      document.getElementById('tv-auto-screen') ||
+      document.getElementById('tv-maint-screen')
+    ) {
+      resetIdleTimer();
+      return;
+    }
+
+    let left = 30;
+    const modal = document.getElementById('explay-sleep-modal');
+    const secEl = document.getElementById('sleep-sec');
+    const barEl = document.getElementById('sleep-bar');
+
+    modal.style.display = 'flex';
+    secEl.innerText = left;
+    barEl.style.width = '100%';
+    soundAlarm();
+
+    clearInterval(sleepCountdown);
+    sleepCountdown = setInterval(() => {
+      left--;
+      secEl.innerText = left;
+      barEl.style.width = `${(left / 30) * 100}%`;
+
+      if (left <= 5 && left > 0) {
+        playTone(880, 'sine', 0.08);
+      }
+
+      if (left <= 0) {
+        clearInterval(sleepCountdown);
+        modal.style.display = 'none';
+        isSleeping = true;
+        // Звук выключения навигатора
+        playTone(520, 'sine', 0.15, 0);
+        playTone(340, 'sine', 0.3, 0.15);
+        startLiveScreensaver();
+      }
+    }, 1000);
+  }
+
+  function startLiveScreensaver() {
+    const screen = document.getElementById('explay-off-screen');
+    const logo = document.getElementById('dvd-logo');
+    const clock = document.getElementById('sleep-clock');
+    screen.style.display = 'block';
+
+    let x = 30, y = 50;
+    let dx = 1.6, dy = 1.4;
+    const colors = ['#38bdf8', '#fbbf24', '#34d399', '#a855f7', '#f43f5e'];
+    let colorIdx = 0;
+
+    clearInterval(screensaverAnim);
+    screensaverAnim = setInterval(() => {
+      if (!isSleeping) return clearInterval(screensaverAnim);
+
+      // Обновляем часы
+      const now = new Date();
+      clock.innerText = now.toLocaleTimeString('ru-RU');
+
+      // Двигаем логотип и отскакиваем от краёв
+      const powerBtn = screen.querySelector('button');
+      const safeBottom = powerBtn ? powerBtn.offsetTop - 8 : window.innerHeight - 4;
+
+      const maxX = window.innerWidth - logo.offsetWidth - 4;
+      const maxY = safeBottom - logo.offsetHeight;
+
+      x += dx;
+      y += dy;
+
+      let bounced = false;
+      if (x <= 0 || x >= maxX) { dx = -dx; x = Math.max(0, Math.min(maxX, x)); bounced = true; }
+      if (y <= 0 || y >= maxY) { dy = -dy; y = Math.max(0, Math.min(maxY, y)); bounced = true; }
+
+      if (bounced) {
+        colorIdx = (colorIdx + 1) % colors.length;
+        const c = colors[colorIdx];
+        logo.style.color = c;
+        logo.style.borderColor = c;
+        logo.style.boxShadow = `0 0 18px ${c}44`;
+      }
+
+      logo.style.left = x + 'px';
+      logo.style.top = y + 'px';
+    }, 25);
+  }
+
+  let pokeTimeout = null;
+  function pokeSleepScreen() {
+    if (!isSleeping) return;
+    playTone(300, 'sine', 0.05);
+    const msg = document.getElementById('sleep-poke-msg');
+    const phrases = [
+      '💤 Не тыкай в экран, я сплю!',
+      '🔋 Режим энергосбережения... Жми кнопку питания внизу.',
+      '😴 Ушёл в себя, вернусь после нажатия кнопки питания.'
+    ];
+    msg.innerText = phrases[Math.floor(Math.random() * phrases.length)];
+    msg.style.opacity = '1';
+    clearTimeout(pokeTimeout);
+    pokeTimeout = setTimeout(() => { msg.style.opacity = '0'; }, 2200);
+  }
+
+  function cancelExplaySleep() {
+    clearInterval(sleepCountdown);
+    document.getElementById('explay-sleep-modal').style.display = 'none';
+    soundCoin();
+    resetIdleTimer();
+  }
+
+  function wakeUpExplay() {
+    isSleeping = false;
+    clearInterval(screensaverAnim);
+    document.getElementById('explay-off-screen').style.display = 'none';
+    // Мелодия включения
+    playTone(440, 'sine', 0.12, 0);
+    playTone(660, 'sine', 0.2, 0.12);
+    resetIdleTimer();
+  }
+
+  ['touchstart', 'mousedown', 'keydown'].forEach(evt => {
+    window.addEventListener(evt, resetIdleTimer, { passive: true });
+  });
+
+  resetIdleTimer();
+  
+    // === ГЛОБАЛЬНЫЙ ОНЛАЙН-МОДУЛЬ (v7.0) ===
+  // === ГЛОБАЛЬНЫЙ ОНЛАЙН-МОДУЛЬ (v7.4) ===
+  const ROOM_ID = 'mahinator_tyumen_live_v7';
+  const myNick = 'Игрок_' + Math.floor(100 + Math.random() * 899);
+  let activeUsers = { [myNick]: Date.now() };
+  let mqttClient = null;        
+
+  function initOnline() {
+    if (typeof mqtt === 'undefined') {
+      console.warn('MQTT не загружен');
+      return;
+    }
+
+    try {
+      mqttClient = mqtt.connect('wss://://hivemq.com', {
+        clientId: 'mahi_' + Math.random().toString(16).slice(2, 10),
+        clean: true,
+        reconnectPeriod: 3000
+      });
+
+      mqttClient.on('connect', () => {
+        mqttClient.subscribe(ROOM_ID);
+        sendNetPacket({ type: 'heartbeat' });
+
+        setInterval(() => {
+          sendNetPacket({ type: 'heartbeat' });
+          const now = Date.now();
+          for (let nick in activeUsers) {
+            if (now - activeUsers[nick] > 15000) delete activeUsers[nick];
+          }
+          updateOnlineBadge();
+        }, 5000);
+      });
+
+      mqttClient.on('message', (topic, payload) => {
+        try {
+          const data = JSON.parse(payload.toString());
+          if (!data.nick) return;
+
+          activeUsers[data.nick] = Date.now();
+          updateOnlineBadge();
+
+          if (data.type === 'chat' && data.nick !== myNick) {
+            const box = document.getElementById('c-box');
+            if (box) {
+              soundCoin();
+              box.innerHTML += `<div class="msg" style="border-left:3px solid #34d399;"><b>${data.nick}:</b> ${data.text}</div>`;
+              box.scrollTop = box.scrollHeight;
+            }
+          }
+
+          if (data.type === 'sparrow_raid' && data.nick !== myNick) {
+            if (document.getElementById('farm-field') && !sparrowActive) {
+              spawnSparrow();
+              document.getElementById('farm-msg').innerText = `🚨 ${data.nick} заслал к тебе Налогового воробья!`;
+            }
+          }
+        } catch (e) {}
+      });
+    } catch (err) {
+      console.error('Ошибка запуска MQTT:', err);
+    }
+  }
+
+  function sendNetPacket(obj) {
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(ROOM_ID, JSON.stringify({ ...obj, nick: myNick }));
+    }
+  }
+
+  function updateOnlineBadge() {
+    const lbl = document.getElementById('online-lbl');
+    if (lbl) lbl.innerText = `🟢 Онлайн: ${Object.keys(activeUsers).length}`;
+  }
+  
+    // === МАХИ-НАВИГАТОР В СТИЛЕ EXPLAY (v7.5) ===
+  // === МАХИ-НАВИГАТОР В СТИЛЕ EXPLAY (v7.5) ===
+  let navTimer = null;
+  let currentNavMode = 'searching';
+
+  function naviSpeak(text) {
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ru-RU';
+        utter.rate = 0.95;
+        utter.pitch = 0.85;
+        window.speechSynthesis.speak(utter);
+      }
+    } catch (e) {}
+  }
+
+  function openNavigator() {
+    clearInterval(navTimer);
+    currentNavMode = 'searching';
+    document.getElementById('st-lbl').innerText = 'Статус: В пути';
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo" style="color:#38bdf8;">MAHINATOR NAVI</div>
+      <div class="sub">Спутники: <b id="sat-cnt" style="color:#ef4444;">0 / 12 (Поиск...)</b></div>
+
+      <div id="navi-screen" style="background:#0f172a;border:2px solid #38bdf8;border-radius:12px;padding:14px;margin:12px 0;min-height:115px;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+        <div style="font-size:32px;margin-bottom:6px;" id="navi-icon">🛰️📡</div>
+        <div id="navi-status" style="font-size:13px;color:#cbd5e1;line-height:1.4;">Холодный старт GPS...<br>Сканируем орбиту над вами...</div>
+      </div>
+
+      <input type="text" id="navi-dest" placeholder="Куда поедем? (например: Банк)" />
+      <button class="b-blue" id="navi-go-btn" onclick="buildTrollRoute()">Проложить маршрут</button>
+      <button class="b-dark" onclick="openNavigator()">🔄 Перезагрузить GPS</button>
+      <button class="b-dark" onclick="clearInterval(navTimer);menu()">Выйти из навигатора</button>
+    `;
+
+    naviSpeak('Поиск спутников. Ожидайте.');
+
+    const scenarios = [
+      {
+        mode: 'lost',
+        midSat: '1 / 12 (Слабый сигнал)',
+        midText: 'Поймали 1 спутник над Антарктидой, пытаемся удержать...',
+        endSat: '0 / 12 (Спутник ушёл)',
+        endColor: '#ef4444',
+        endIcon: '🛰️💤',
+        endText: 'Спутник обиделся и ушёл на техперерыв. Координаты не определены!',
+        voice: 'Соединение со спутниками потеряно.'
+      },
+      {
+        mode: 'microwave',
+        midSat: '2 / 12 (Помехи)',
+        midText: 'Обнаружен мощный источник сигнала на частоте 2.4 ГГц...',
+        endSat: '3 / 12 (Микроволновка)',
+        endColor: '#fbbf24',
+        endIcon: '🍲📡',
+        endText: 'Подключено к соседской микроволновке! Координаты: 57.15° с.ш., 65.53° в.д. (Кухня).',
+        voice: 'Соединение со спутниками установлено через микроволновую печь.'
+      },
+      {
+        mode: 'starlink',
+        midSat: '6 / 12 (Синхронизация)',
+        midText: 'Перехват шифрованного канала на низкой орбите...',
+        endSat: '12 / 12 (Starlink VIP)',
+        endColor: '#34d399',
+        endIcon: '🚀🛰️',
+        endText: 'Идеальный сигнал! Пойманы все 12 спутников Илона Маска. Точность до миллиметра!',
+        voice: 'Соединение со спутниками установлено. Счастливого пути!'
+      },
+      {
+        mode: 'retro',
+        midSat: '1 / 12 (Архив)',
+        midText: 'Загрузка старых карт из кэша Windows CE 5.0...',
+        endSat: '1 / 12 (2007 год)',
+        endColor: '#38bdf8',
+        endIcon: '💾🧭',
+        endText: 'Связь с архивным спутником 2007 года! Навигатор думает, что доллар ещё по 25 рублей.',
+        voice: 'Внимание. Карты устарели на двадцать лет.'
+      },
+      {
+        mode: 'ufo',
+        midSat: '14 / 12 (Перегрузка)',
+        midText: 'Слишком много объектов на орбите, антенна дымится...',
+        endSat: '99 / 12 (НЛО в сети)',
+        endColor: '#a855f7',
+        endIcon: '🛸📡',
+        endText: 'Сбой матрицы! Навигатор поймал летающую тарелку. Вы находитесь в центре Тихого океана.',
+        voice: 'Внимание. Обнаружен неопознанный спутник.'
+      },
+            {
+        mode: 'kettle',
+        midSat: '1 / 12 (Bluetooth)',
+        midText: 'Сопряжение с умным устройством на кухне...',
+        endSat: '2 / 12 (Умный чайник)',
+        endColor: '#fbbf24',
+        endIcon: '🫖📶',
+        endText: 'Подключено к Wi-Fi чайнику! Температура воды 95°C, геопозиция определена по запаху заварки.',
+        voice: 'Соединение установлено. Чайник вскипел.'
+      },
+      {
+        mode: 'radar',
+        midSat: '4 / 12 (Шифрование)',
+        midText: 'Внимание! Перехват секретной радиолокационной частоты...',
+        endSat: '8 / 12 (Радар ПВО)',
+        endColor: '#ef4444',
+        endIcon: '🎯📡',
+        endText: 'Вы попали на экраны секретного радара! Режим маскировки включён автоматически.',
+        voice: 'Внимание. Вы находитесь в зоне действия радара. Пригнитесь.'
+      },
+      {
+        mode: 'tax',
+        midSat: '3 / 12 (Проверка)',
+        midText: 'Запрос координат от Федеральной налоговой службы...',
+        endSat: '5 / 12 (Спутник ФНС)',
+        endColor: '#f59e0b',
+        endIcon: '🐦🛰️',
+        endText: 'Вас запеленговал спутник Налогового воробья! Все ваши накрученные миллионы взяты на карандаш.',
+        voice: 'Координаты переданы в налоговую инспекцию.'
+      },
+      {
+        mode: 'intercom',
+        midSat: '1 / 12 (Проводная сеть)',
+        midText: 'Обнаружен аналоговый сигнал из подъезда №3...',
+        endSat: '1 / 12 (Домофон)',
+        endColor: '#9ca3af',
+        endIcon: '🚪📞',
+        endText: 'Навигатор привязался к домофону соседнего дома! Для уточнения маршрута приложите магнитный ключ.',
+        voice: 'Соединение через домофон. Введите номер квартиры.'
+      },
+      {
+        mode: 'quantum',
+        midSat: '21 / 12 (Искажение)',
+        midText: 'Синхронизация с квантовым маяком из будущего...',
+        endSat: '42 / 12 (2099 год)',
+        endColor: '#38bdf8',
+        endIcon: '⚛️🌀',
+        endText: 'Пойман сигнал из 2099 года! На этом месте уже построен космодром «Махинатор-Сити».',
+        voice: 'Квантовая синхронизация завершена. Добро пожаловать в будущее.'
+      }
+
+    ];
+
+    const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
+    let sec = 0;
+
+    navTimer = setInterval(() => {
+      sec++;
+      const satEl = document.getElementById('sat-cnt');
+      const stEl = document.getElementById('navi-status');
+      const iconEl = document.getElementById('navi-icon');
+      if (!satEl) return clearInterval(navTimer);
+
+      playTone(750 + sec * 40, 'sine', 0.04);
+
+      if (sec === 3) {
+        satEl.innerText = pick.midSat;
+        satEl.style.color = '#fbbf24';
+        stEl.innerHTML = pick.midText;
+      } else if (sec === 6) {
+        soundCoin();
+        currentNavMode = pick.mode;
+        satEl.innerText = pick.endSat;
+        satEl.style.color = pick.endColor;
+        iconEl.innerText = pick.endIcon;
+        stEl.innerHTML = pick.endText;
+        naviSpeak(pick.voice);
+        clearInterval(navTimer);
+      }
+    }, 900);
+  }
+
+  function buildTrollRoute() {
+    const dest = document.getElementById('navi-dest').value.trim();
+    if (!dest) {
+      soundAlarm();
+      return alert('Введи хоть какой-нибудь адрес, куда ехать!');
+    }
+
+    if (currentNavMode === 'searching') {
+      soundAlarm();
+      document.getElementById('navi-status').innerHTML =
+        '<b style="color:#fbbf24;">Подожди пару секунд!</b><br>Антенна ещё греется и ищет спутники...';
+      return;
+    }
+
+    const routesByMode = {
+      lost: {
+        icon: '🧭🌲',
+        dist: '∞ км (на глаз)',
+        time: 'Как повезёт',
+        hint: `Спутников нет, поэтому маршрут до «${dest}» проложен по мху на деревьях и звёздам. Через 50 метров поверните в сугроб!`,
+        voice: 'Спутники не найдены. Двигайтесь по интуиции.'
+      },
+      microwave: {
+        icon: '🥟🚗',
+        dist: '12 метров',
+        time: '30 секунд',
+        hint: `Микроволновка перехватила управление: вместо «${dest}» маршрут построен до ближайшего ларька с пельменями!`,
+        voice: 'Маршрут перестроен на кухню. Погрейте пельмени.'
+      },
+      starlink: {
+        icon: '💸🛰️',
+        dist: '2.4 км (VIP-прямая)',
+        time: '3 минуты',
+        hint: `Идеальный прямой маршрут до «${dest}» сквозь стены и пробки! За использование спутников Илона Маска списано <b>5 000 ₽</b>.`,
+        voice: 'VIP маршрут построен. С вашего счёта списано пять тысяч рублей.',
+        fine: true
+      },
+      retro: {
+        icon: '📼🗺️',
+        dist: '48 км (по картам 2007 года)',
+        time: '2 часа без пробок',
+        hint: `До «${dest}» ведём по старой грунтовке — новых развязок на карте 2007 года ещё не построили!`,
+        voice: 'Через триста метров поверните направо, там раньше был пустырь.'
+      },
+      ufo: {
+        icon: '🛸🌌',
+        dist: '3 световых года',
+        time: 'Прибытие вчера',
+        hint: `НЛО проложило гиперпрыжок до «${dest}» через стратосферу! Пристегните ремни, через 100 метров взлетаем.`,
+        voice: 'Внимание. Впереди червоточина. Держитесь крепче.'
+      },
+            kettle: {
+        icon: '🍪☕',
+        dist: '5 шагов',
+        time: '10 секунд',
+        hint: `Умный чайник отменил поездку в «${dest}»: на улице холодно, маршрут проложен на диван с чаем и печеньками!`,
+        voice: 'Поездка отменена. Идите пить чай.'
+      },
+      radar: {
+        icon: '🪖🌲',
+        dist: '34 км (партизанскими тропами)',
+        time: '1 час 40 мин',
+        hint: `Чтобы не светиться на радарах по пути в «${dest}», едем строго огородами, оврагами и без фар!`,
+        voice: 'Впереди пост. Выключите фары и двигайтесь ползком.'
+      },
+      tax: {
+        icon: '🏛️💼',
+        dist: '1.8 км (без объездов)',
+        time: '5 минут',
+        hint: `Спутник ФНС принудительно перестроил маршрут с «${dest}» на ближайшее отделение налоговой для декларации виртуальных рублей!`,
+        voice: 'Маршрут изменён. Проследуйте в налоговую инспекцию.'
+      },
+      intercom: {
+        icon: '🏢🛗',
+        dist: '9 этажей вверх',
+        time: '1 минута на лифте',
+        hint: `Домофон не знает, где находится «${dest}», но дверь в третий подъезд уже открыта — заходи погреться!`,
+        voice: 'Дверь открыта. Проходите, не задерживайте.'
+      },
+      quantum: {
+        icon: '⚡🌀',
+        dist: '0.0001 мм (через портал)',
+        time: 'Мгновенно',
+        hint: `Квантовый навигатор сложил пространство пополам: точка «${dest}» теперь находится прямо за вашей спиной!`,
+        voice: 'Портал открыт. Сделайте шаг назад.'
+      }
+
+    };
+
+    const route = routesByMode[currentNavMode] || routesByMode.lost;
+
+    if (route.fine) {
+      soundAlarm();
+      balance -= 5000;
+    } else {
+      soundCoin();
+    }
+
+    document.getElementById('navi-icon').innerText = route.icon;
+    document.getElementById('navi-status').innerHTML = `
+      <b style="color:#38bdf8;">До цели: ${route.dist} (${route.time})</b><br><br>
+      ${route.hint}
+    `;
+    naviSpeak(route.voice);
+  }
+  
+    // === УМНЫЕ ШАХМАТЫ С ЦВЕТНОЙ НАСТРОЙКОЙ СЛОЖНОСТИ ===
+  let cb=[], sel=null, turn='w', mCnt=0, cVoice=true, cDiff=2;
+  const pIco={r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
+  const pNam={p:'Пешка',r:'Ладья',n:'Конь',b:'Слон',q:'Ферзь',k:'Король'};
+  const pVal={p:100,n:320,b:330,r:500,q:900,k:20000};
+  const diffCfg=[
+    {n:'Новичок',c:'#10b981',d:0,rnd:180,say:'Включён зелёный уровень. Буду поддаваться!'},
+    {n:'Любитель',c:'#eab308',d:1,rnd:60,say:'Жёлтый уровень. Играю вполсилы.'},
+    {n:'Мастер',c:'#f97316',d:2,rnd:10,say:'Оранжевый уровень. Просчитываю ловушки!'},
+    {n:'Монстр',c:'#ef4444',d:3,rnd:0,say:'Красный режим! Никакой пощады!'}
+  ];
+  const xy=(r,c)=>'abcdefgh'[c]+(8-r);
+
+  function cSay(t){
+    if(!cVoice||!('speechSynthesis' in window))return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t.replace(/<[^>]*>|[^\p{L}\p{N}\s.,!?-]/gu,''));
+    u.lang='ru-RU';speechSynthesis.speak(u);
+  }
+
+  function setCDiff(i){
+    cDiff=i;soundCoin();
+    renderChess(diffCfg[i].say);cSay(diffCfg[i].say);
+  }
+
+  function openChess(){
+    sel=null;turn='w';mCnt=0;
+    cb=['rnbqkbnr','pppppppp','','','','','','','PPPPPPPP','RNBQKBNR'].filter((_,i)=>i!==4&&i!==5).map(r=>r?r.split(''):Array(8).fill(''));
+    const t='Выбери цвет сложности и делай первый ход белыми!';renderChess(t);cSay(t);
+  }
+
+  function renderChess(txt){
+    let g='<div style="display:grid;grid-template-columns:repeat(8,34px);width:272px;margin:8px auto;border:2px solid '+diffCfg[cDiff].c+';border-radius:6px;">';
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const p=cb[r][c],bg=(sel&&sel.r==r&&sel.c==c)?'#f59e0b':((r+c)%2?'#1e293b':'#475569');
+      g+=`<div onclick="cClick(${r},${c})" style="height:34px;background:${bg};display:flex;align-items:center;justify-content:center;font-size:22px;color:${p&&p===p.toUpperCase()?'#fff':'#f87171'};">${pIco[p]||''}</div>`;
+    }
+    const dBtns=diffCfg.map((d,i)=>`<button onclick="setCDiff(${i})" style="padding:6px 2px;margin:0;font-size:11px;background:${d.c};color:#090b10;opacity:${cDiff===i?1:0.35};border:${cDiff===i?'2px solid #fff':'none'};">${d.n}</button>`).join('');
+    document.getElementById('app').innerHTML=`
+      <div class="logo">ШАХМАТЫ v8.0</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:6px 0;">${dBtns}</div>
+      <div class="sub">Ход №${mCnt+1} | <span onclick="cVoice=!cVoice;this.innerText=cVoice?'🔊 Голос ВКЛ':'🔇 Голос ВЫКЛ'" style="color:#38bdf8;cursor:pointer;">${cVoice?'🔊 Голос ВКЛ':'🔇 Голос ВЫКЛ'}</span></div>
+      ${g}</div>
+      <div class="alert" style="font-size:13px;padding:10px;border-color:${diffCfg[cDiff].c};"><b>МАХИНАТОР:</b> ${txt}</div>
+      <div class="grid"><button class="b-gold" onclick="openChess()">🔄 Заново</button><button class="b-dark" onclick="speechSynthesis.cancel();menu()">Выйти</button></div>`;
+  }
+
+  function pseudoValid(r1,c1,r2,c2){
+    const p=cb[r1][c1],t=cb[r2][c2],w=p===p.toUpperCase();
+    if(!p||(r1==r2&&c1==c2)||(t&&(t===t.toUpperCase())===w))return false;
+    const dr=r2-r1,dc=c2-c1,ar=Math.abs(dr),ac=Math.abs(dc),tp=p.toLowerCase();
+    if(tp=='p'){const d=w?-1:1;return(!dc&&!t&&(dr==d||(r1==(w?6:1)&&dr==2*d&&!cb[r1+d][c1])))||(ac==1&&dr==d&&t);}
+    if(tp=='n')return ar*ac==2;
+    if(tp=='k')return ar<=1&&ac<=1;
+    if((tp=='r'&&dr&&dc)||(tp=='b'&&ar!=ac)||(tp=='q'&&dr&&dc&&ar!=ac))return false;
+    for(let r=r1+Math.sign(dr),c=c1+Math.sign(dc);r!=r2||c!=c2;r+=Math.sign(dr),c+=Math.sign(dc))if(cb[r][c])return false;
+    return true;
+  }
+
+  function inCheck(white){
+    let kr=-1,kc=-1,k=white?'K':'k';
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(cb[r][c]===k){kr=r;kc=c;}
+    if(kr<0)return true;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const p=cb[r][c];
+      if(p&&(p===p.toUpperCase())!==white&&pseudoValid(r,c,kr,kc))return true;
+    }
+    return false;
+  }
+
+  function legalMoves(white){
+    let res=[];
+    for(let r1=0;r1<8;r1++)for(let c1=0;c1<8;c1++){
+      const p=cb[r1][c1];
+      if(p&&(p===p.toUpperCase())===white)for(let r2=0;r2<8;r2++)for(let c2=0;c2<8;c2++)if(pseudoValid(r1,c1,r2,c2)){
+        const t=cb[r2][c2];
+        cb[r2][c2]=(p=='P'&&!r2)?'Q':((p=='p'&&r2==7)?'q':p);cb[r1][c1]='';
+        if(!inCheck(white))res.push({r1,c1,r2,c2,p,t});
+        cb[r1][c1]=p;cb[r2][c2]=t;
+      }
+    }
+    return res;
+  }
+
+  function evalBoard(){
+    let s=0;
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      const p=cb[r][c];if(!p)continue;
+      const w=p===p.toUpperCase(),v=pVal[p.toLowerCase()]+((r>1&&r<6&&c>1&&c<6)?15:0);
+      s+=w?-v:v;
+    }
+    return s;
+  }
+
+  function minimax(depth,alpha,beta,isMax){
+    if(!depth)return evalBoard();
+    const ms=legalMoves(!isMax);
+    if(!ms.length)return inCheck(!isMax)?(isMax?-99999-depth:99999+depth):0;
+    if(isMax){
+      let best=-1e6;
+      for(const m of ms){
+        cb[m.r2][m.c2]=(m.p=='p'&&m.r2==7)?'q':m.p;cb[m.r1][m.c1]='';
+        best=Math.max(best,minimax(depth-1,alpha,beta,false));
+        cb[m.r1][m.c1]=m.p;cb[m.r2][m.c2]=m.t;
+        alpha=Math.max(alpha,best);if(beta<=alpha)break;
+      }
+      return best;
+    }else{
+      let best=1e6;
+      for(const m of ms){
+        cb[m.r2][m.c2]=(m.p=='P'&&!m.r2)?'Q':m.p;cb[m.r1][m.c1]='';
+        best=Math.min(best,minimax(depth-1,alpha,beta,true));
+        cb[m.r1][m.c1]=m.p;cb[m.r2][m.c2]=m.t;
+        beta=Math.min(beta,best);if(beta<=alpha)break;
+      }
+      return best;
+    }
+  }
+
+  function cClick(r,c){
+    if(turn!='w')return;
+    const p=cb[r][c];
+    if(sel){
+      if(p&&p===p.toUpperCase()){sel={r,c};return renderChess(`Выбрал: ${pNam[p.toLowerCase()]} (${xy(r,c)}).`);}
+      const leg=legalMoves(true).find(m=>m.r1==sel.r&&m.c1==sel.c&&m.r2==r&&m.c2==c);
+      if(leg){
+        const f=xy(sel.r,sel.c),t=xy(r,c),tp=leg.p.toLowerCase();
+        cb[r][c]=(leg.p=='P'&&!r)?'Q':leg.p;cb[sel.r][sel.c]='';sel=null;mCnt++;soundCoin();
+        if(!legalMoves(false).length){
+          const win=inCheck(false),end=win?`МАТ на ${t}! Победа! +100 000 ₽!`:'ПАТ! Ничья.';
+          if(win)balance+=100000;
+          renderChess(end);return cSay(end);
+        }
+        const chk=inCheck(false);
+        let msg=chk?`ШАХ на ${t}! Увожу короля.`
+          :(leg.t?`Размен на ${t}: забрал (${pNam[leg.t.toLowerCase()]})!`
+          :`${pNam[tp]} с ${f} на ${t}. Думаю...`);
+        turn='b';renderChess(msg);cSay(msg);
+        return setTimeout(aiChess,600);
+      }
+      soundAlarm();const err=inCheck(true)?'Король под шахом! Защищайся!':'Так ходить нельзя!';
+      renderChess(err);return cSay(err);
+    }
+    if(p&&p===p.toUpperCase()){sel={r,c};playTone(600,'sine',0.05);renderChess(`Выбрана: ${pNam[p.toLowerCase()]} на ${xy(r,c)}.`);}
+  }
+
+  function aiChess(){
+    const ms=legalMoves(false),cfg=diffCfg[cDiff];
+    if(!ms.length){turn='w';return renderChess('Мне некуда ходить! Ничья.');}
+    let bestScore=-1e6,bestMove=ms[0];
+    ms.sort((a,b)=>(b.t?1:0)-(a.t?1:0));
+    for(const m of ms){
+      cb[m.r2][m.c2]=(m.p=='p'&&m.r2==7)?'q':m.p;cb[m.r1][m.c1]='';
+      const sc=minimax(cfg.d,-1e6,1e6,false)+Math.random()*cfg.rnd;
+      cb[m.r1][m.c1]=m.p;cb[m.r2][m.c2]=m.t;
+      if(sc>bestScore){bestScore=sc;bestMove=m;}
+    }
+    const f=xy(bestMove.r1,bestMove.c1),t=xy(bestMove.r2,bestMove.c2),tp=bestMove.p.toLowerCase();
+    cb[bestMove.r2][bestMove.c2]=(bestMove.p=='p'&&bestMove.r2==7)?'q':bestMove.p;cb[bestMove.r1][bestMove.c1]='';
+    turn='w';
+    const wMoves=legalMoves(true),chk=inCheck(true);
+    if(!wMoves.length){
+      soundAlarm();const mt=chk?`${pNam[tp]} с ${f} на ${t} — ШАХ И МАТ!`:'ПАТ! Ничья.';
+      renderChess(mt);return cSay(mt);
+    }
+    soundSad();
+    let rep=bestMove.t?`Забираю фигуру (${pNam[bestMove.t.toLowerCase()]}) на ${t}!`
+      :(chk?`ШАХ! ${pNam[tp]} с ${f} на ${t}. Спасай короля!`
+      :`Мой ход: ${pNam[tp]} с ${f} на ${t}. Твоя очередь!`);
+    renderChess(rep);cSay(rep);
+  }
+  
+    // === ЧЕНДЖЛОГ ПРОЕКТА (v7.4 — v9.1) ===
+  function openChangelog() {
+    soundCoin();
+    document.getElementById('st-lbl').innerText = 'Статус: Архив версий';
+    const logs = [
+      { v: 'v11.2', t: 'Добавлен ностальгический эффект в режиме сна' },
+      { v: 'v11.1', t: 'Исправлен баг: теперь телевизор можно смотреть без предупреждения о спящем режиме!' },
+      { v: 'v11.0', t: 'Запущен телеканал «Махинатор ТВ» на телевизоре (или в телевизоре)' },
+      { v: 'v11.0 Beta', t: 'Добавлен телевизор' },
+      { v: 'v10.1', t: 'Убран чит фарма денег на холоде в игре «Ферма» 😈' },
+      { v: 'v10.0', t: 'Добавлена долгожданная система аккаунтов!' },
+      { v: 'v9.1', t: 'Улучшили шахматы MahiChess (умный просчёт Минимакс, цветная сложность, озвучка)' },
+      { v: 'v9.0', t: 'Добавлены шахматы MahiChess' },
+      { v: 'v8.1', t: 'Добавили новые подключения в Mahinator Navi (10 сценариев спутников и маршрутов)' },
+      { v: 'v8.0', t: 'Добавлен рофл-навигатор Mahinator Navi и динамический отсек «НОВИНКА»' },
+      { v: 'v7.5', t: 'Починили Ферму (вывод MHC на баланс и Налогового воробья)' },
+      { v: 'v7.4', t: 'Добавили лимит в Ферме (-273°C / 0 Кельвинов с сиреной)' }
+    ];
+
+    const listHTML = logs.map(item => `
+      <div style="background:#0b0e14;border-left:3px solid #fbbf24;padding:8px 10px;border-radius:6px;margin-bottom:8px;text-align:left;font-size:13px;">
+        <b style="color:#fbbf24;">${item.v}</b> — <span style="color:#e5e7eb;">${item.t}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ИСТОРИЯ ОБНОВЛЕНИЙ</div>
+      <div class="sub">История обновлений Махинатора</div>
+      <div style="max-height:260px;overflow-y:auto;padding-right:4px;margin-bottom:12px;">
+        ${listHTML}
+      </div>
+      <button class="b-blue" onclick="menu()">Назад в меню</button>
+    `;
+  }
+  
+    // === БАЗА ДАННЫХ SUPABASE (v10.0) ===
+  // === БАЗА ДАННЫХ SUPABASE (v10.0) ===
+  const SB_URL = 'https://xindpcibrchnyeeywngg.supabase.co';
+  const SB_KEY = 'sb_publishable_8F16i5ieE4pQdgF2Vmb9lg_vEOyE9GW';
+  let currentUser = JSON.parse(localStorage.getItem('mahi_sb_acc') || 'null');
+if (currentUser) {
+  balance = Number(currentUser.balance) || 0;
+  mahiCoins = Number(currentUser.mahi_coins) || 0;
+}  
+
+async function restoreFromSupabase() {
+  if (!currentUser) return;
+  const rows = await sbFetch(`mahinator_players?login=eq.${encodeURIComponent(currentUser.login)}&select=*`);
+  if (Array.isArray(rows) && rows.length > 0) {
+    balance = Number(rows[0].balance) || 0;
+    mahiCoins = Number(rows[0].mahi_coins) || 0;
+    currentUser.balance = balance;
+    currentUser.mahi_coins = mahiCoins;
+    localStorage.setItem('mahi_sb_acc', JSON.stringify(currentUser));
+    const balEl = document.getElementById('bal');
+    if (balEl) balEl.innerText = `${balance.toLocaleString('ru-RU')} ₽`;
+  }
+}
+
+  async function sbFetch(path, method = 'GET', body = null, extraHeaders = {}) {
+  try {
+    const headers = {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      ...extraHeaders
+    };
+    const opts = { method, headers };
+    if (body) opts.body = JSON.stringify(body);
+
+    const res = await fetch(`${SB_URL}/rest/v1/${path}`, opts);
+    const text = await res.text();
+    try { return text ? JSON.parse(text) : null; } catch { return text; }
+  } catch (e) {
+    return null;
+  }
+}
+
+async function syncSupabase(useKeepalive = false) {
+  if (!currentUser) return;
+  currentUser.balance = Math.floor(balance);
+  currentUser.mahi_coins = mahiCoins;
+  localStorage.setItem('mahi_sb_acc', JSON.stringify(currentUser));
+
+  try {
+    await fetch(`${SB_URL}/rest/v1/mahinator_players?on_conflict=login`, {
+      method: 'POST',
+      keepalive: useKeepalive,
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        login: currentUser.login,
+        pass: currentUser.pass || '1234',
+        balance: Math.floor(balance),
+        mahi_coins: mahiCoins,
+        last_seen: Date.now()
+      })
+    });
+  } catch (e) {}
+}
+
+let sbSaveDebounce = null;
+function triggerAccountSave() {
+  if (!currentUser) return;
+  // Мгновенно пишем в localStorage, чтобы при F5 не пропало ни рубля
+  currentUser.balance = Math.floor(balance);
+  currentUser.mahi_coins = mahiCoins;
+  localStorage.setItem('mahi_sb_acc', JSON.stringify(currentUser));
+
+  clearTimeout(sbSaveDebounce);
+  sbSaveDebounce = setTimeout(() => syncSupabase(false), 500);
+}
+
+window.addEventListener('beforeunload', () => {
+  if (currentUser) syncSupabase(true);
+});
+
+  async function updateOnlineFromDB() {
+    const users = await sbFetch('mahinator_players?select=login,balance,last_seen');
+    if (!Array.isArray(users)) return;
+    const now = Date.now();
+    const onlineCnt = users.filter(u => u.last_seen && (now - u.last_seen < 30000)).length;
+    const lbl = document.getElementById('online-lbl');
+    if (lbl) {
+      lbl.innerText = `🟢 Онлайн: ${Math.max(1, onlineCnt)}`;
+      lbl.style.cursor = 'pointer';
+      lbl.onclick = openLeaderboard;
+    }
+  }
+
+  function openAccountTeaser() {
+    soundCoin();
+    document.getElementById('st-lbl').innerText = 'Статус: Supabase БД';
+
+    if (!currentUser) {
+      document.getElementById('app').innerHTML = `
+        <div class="logo">АККАУНТ SUPABASE</div>
+        <div class="sub">Создай аккаунт — баланс сохранится в облаке!</div>
+        <input type="text" id="sb-login" maxlength="16" placeholder="Придумай логин" />
+        <input type="password" id="sb-pass" maxlength="20" placeholder="Придумай пароль" />
+        <button class="b-green" onclick="authSupabase()">Войти / Создать аккаунт</button>
+        <button class="b-blue" onclick="openLeaderboard()">👥 Все игроки в базе</button>
+        <button class="b-dark" onclick="menu()">Назад в меню</button>
+      `;
+      return;
+    }
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ПРОФИЛЬ: ${currentUser.login}</div>
+      <div class="alert" style="text-align:left;font-size:13px;">
+        <b>Статус:</b> <span style="color:#34d399;">Подключено к базе</span><br>
+        <b>Баланс:</b> ${balance.toLocaleString('ru-RU')} ₽<br>
+        <b>Ферма:</b> ${mahiCoins.toFixed(4)} MHC
+      </div>
+      <button class="b-green" onclick="syncSupabase().then(()=>alert('✅ Сохранено!'))">☁️ Сохранить сейчас</button>
+      <button class="b-blue" onclick="openLeaderboard()">👥 Игроки в сети и рейтинг</button>
+      <button class="b-ban" onclick="localStorage.removeItem('mahi_sb_acc');currentUser=null;openAccountTeaser();">Выйти</button>
+      <button class="b-dark" onclick="menu()">Назад в меню</button>
+    `;
+  }
+
+  async function authSupabase() {
+  const login = document.getElementById('sb-login').value.trim();
+  const pass = document.getElementById('sb-pass').value.trim();
+  if (!login || !pass) return alert('Введи логин и пароль!');
+
+  const rows = await sbFetch(`mahinator_players?login=eq.${encodeURIComponent(login)}&select=*`);
+  if (!Array.isArray(rows)) {
+    const msg = rows && rows.message ? rows.message : 'Нет ответа от Supabase';
+    return alert('Ошибка базы: ' + msg);
+  }
+
+  if (rows.length > 0) {
+    const user = rows[0];
+    if (String(user.pass || '').trim() !== pass) {
+      soundAlarm();
+      return alert('Неверный пароль!');
+    }
+    balance = Number(user.balance) || 0;
+    mahiCoins = Number(user.mahi_coins) || 0;
+    currentUser = { login: user.login, pass: pass, balance, mahi_coins: mahiCoins };
+    soundCoin();
+    alert(`С возвращением, ${login}!`);
+  } else {
+    await sbFetch(
+      'mahinator_players',
+      'POST',
+      {
+        login,
+        pass,
+        balance: Math.floor(balance),
+        mahi_coins: mahiCoins,
+        last_seen: Date.now()
+      },
+      { 'Prefer': 'return=minimal' }
+    );
+    currentUser = { login, pass, balance, mahi_coins: mahiCoins };
+    soundCoin();
+    alert(`Аккаунт ${login} создан!`);
+  }
+
+  localStorage.setItem('mahi_sb_acc', JSON.stringify(currentUser));
+  syncSupabase();
+  openAccountTeaser();
+}
+
+  async function openLeaderboard() {
+    soundCoin();
+    document.getElementById('app').innerHTML = `<div class="logo">ЗАГРУЗКА...</div>`;
+    const users = await sbFetch('mahinator_players?select=login,balance,last_seen&order=balance.desc');
+    if (!Array.isArray(users)) {
+      const msg = users && users.message ? users.message : 'Не удалось подключиться';
+      document.getElementById('app').innerHTML = `<div class="alert">Ошибка: <b>${msg}</b></div><button class="b-dark" onclick="menu()">Назад</button>`;
+      return;
+    }
+
+    const now = Date.now();
+    const html = users.length ? users.map((u, i) => {
+      const isOnline = u.last_seen && (now - u.last_seen < 30000);
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#0b0e14;padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;">
+          <span>${isOnline ? '🟢' : '⚪'} <b>#${i + 1} ${u.login}</b></span>
+          <span style="color:#34d399;font-weight:700;">${Number(u.balance || 0).toLocaleString('ru-RU')} ₽</span>
+        </div>
+      `;
+    }).join('') : '<div class="sub">Пока никого нет — создай первый аккаунт!</div>';
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">ИГРОКИ В БАЗЕ</div>
+      <div class="sub">🟢 — онлайн | ⚪ — офлайн</div>
+      <div style="max-height:240px;overflow-y:auto;margin:12px 0;">${html}</div>
+      <button class="b-blue" onclick="openAccountTeaser()">В профиль</button>
+      <button class="b-dark" onclick="menu()">В меню</button>
+    `;
+  }
+
+  setInterval(() => {
+    if (currentUser) syncSupabase();
+    else updateOnlineFromDB();
+  }, 10000);
+  
+  window.addEventListener('beforeunload', () => { if (currentUser) syncSupabase(); });
+  
+    // === АВТОНОМНЫЙ ТЕЛЕКАНАЛ «МАХИНАТОР ТВ» (ПРОФИЛАКТИКА ДО 4 ДЕКАБРЯ -> ЗАСТАВКА -> ЭФИР) ===
+  let tvProgramIdx = 0;
+  let tvLineIdx = 0;
+  let tvAutoTimer = null;
+  
+    let maintOsc = null;
+  let maintGain = null;
+
+  function startMaintTone() {
+    stopMaintTone();
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      maintOsc = audioCtx.createOscillator();
+      maintGain = audioCtx.createGain();
+      maintOsc.type = 'sine';
+      maintOsc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+      maintGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      maintOsc.connect(maintGain);
+      maintGain.connect(audioCtx.destination);
+      maintOsc.start();
+    } catch (e) {}
+  }
+
+  function stopMaintTone() {
+    try {
+      if (maintGain) {
+        maintGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        maintGain.disconnect();
+        maintGain = null;
+      }
+      if (maintOsc) {
+        maintOsc.stop();
+        maintOsc.disconnect();
+        maintOsc = null;
+      }
+    } catch (e) {}
+  }
+
+
+  // Дата окончания профилактики: 4 декабря 2026 года, 00:00
+  const TV_LAUNCH_DATE = new Date(2026, 11, 4, 0, 0, 0).getTime();
+
+  const tvAutoSchedule = [
+    {
+      type: '📰 НОВОСТИ',
+      color: '#38bdf8',
+      title: 'Выпуск новостей: Облачная революция v10.0',
+      dialog: [
+        { who: 'Диктор Анна', text: 'Добрый вечер! В эфире главные новости экосистемы «Махинатор».' },
+        { who: 'Диктор Анна', text: 'Главное событие — запуск облачной базы данных Supabase для всех игроков.' },
+        { who: 'Корреспондент Макс', text: 'Анна, подтверждаю! Теперь прогресс и баланс игроков сохраняются автоматически.' },
+        { who: 'Диктор Анна', text: 'Отличные новости. А мы переходим к следующему блоку нашего эфира.' }
+      ]
+    },
+    {
+      type: '🎮 ТЕЛЕИГРА',
+      color: '#34d399',
+      title: 'Шоу «Битва умов»: Раунд 1',
+      dialog: [
+        { who: 'Ведущий', text: 'Приветствуем в студии! На кону — 50 000 виртуальных рублей. Вопрос знатоку!' },
+        { who: 'Ведущий', text: 'Какая температура является абсолютным нулём по шкале Цельсия?' },
+        { who: 'Игрок Олег', text: 'Хм... Дай подумать. Точно ниже минус двухсот! Мой ответ: -273 градуса!' },
+        { who: 'Ведущий', text: 'И это абсолютно верный ответ! Ниже на ферме охлаждать запрещено законами физики!' }
+      ]
+    },
+    {
+      type: '📰 НОВОСТИ',
+      color: '#38bdf8',
+      title: 'Выпуск новостей: Кибербезопасность в сети',
+      dialog: [
+        { who: 'Диктор Анна', text: 'Специальный репортаж отдела цифровой защиты «Махинатор ТВ».' },
+        { who: 'Эксперт Илья', text: 'Напоминаем зрителям: никогда не вводите реальные данные карт на незнакомых сайтах.' },
+        { who: 'Диктор Анна', text: 'Даже если обещают мгновенный вывод миллионов на карту?' },
+        { who: 'Эксперт Илья', text: 'Особенно если обещают миллионы! Настоящие банки так не работают.' }
+      ]
+    },
+    {
+      type: '🎮 ТЕЛЕИГРА',
+      color: '#34d399',
+      title: 'Шоу «Битва умов»: Шахматный блиц',
+      dialog: [
+        { who: 'Ведущий', text: 'Финальный вопрос! Какая фигура в MahiChess умеет перепрыгивать через другие?' },
+        { who: 'Игрок Алина', text: 'Это точно Конь! Он ходит буквой «Г» и не боится преград.' },
+        { who: 'Ведущий', text: 'Блестяще! Вы забираете главный приз сегодняшнего эфира!' },
+        { who: 'Ведущий', text: 'Не переключайтесь, сразу после заставки — свежий выпуск новостей!' }
+      ]
+    }
+  ];
+
+  function openTV() {
+    clearInterval(tvAutoTimer);
+    document.getElementById('st-lbl').innerText = 'Статус: Махинатор ТВ';
+
+    if (Date.now() < TV_LAUNCH_DATE) {
+      startMaintTone(); // Включаем непрерывный звук профилактики 1000 Гц
+      renderTVMaintenance();
+      tvAutoTimer = setInterval(() => {
+        if (!document.getElementById('tv-maint-screen')) {
+          stopMaintTone();
+          return clearInterval(tvAutoTimer);
+        }
+        if (Date.now() >= TV_LAUNCH_DATE) {
+          stopMaintTone();
+          clearInterval(tvAutoTimer);
+          startTVIntroAndBroadcast();
+        } else {
+          renderTVMaintenance();
+        }
+      }, 1000);
+      return;
+    }
+
+    startTVIntroAndBroadcast();
+  }
+
+  // Экран профилактики с цветной настроечной таблицей до 4 декабря
+  function renderTVMaintenance() {
+    const diff = Math.max(0, TV_LAUNCH_DATE - Date.now());
+    const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">МАХИНАТОР ТВ</div>
+      <div class="sub">Технические работы на передающем центре</div>
+
+      <div id="tv-maint-screen" style="background:#080c14;border:3px solid #374151;border-radius:16px;overflow:hidden;margin:10px 0;">
+        <!-- Цветные полосы настроечной таблицы -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);height:48px;">
+          <div style="background:#ffffff;"></div>
+          <div style="background:#eab308;"></div>
+          <div style="background:#06b6d4;"></div>
+          <div style="background:#22c55e;"></div>
+          <div style="background:#d946ef;"></div>
+          <div style="background:#ef4444;"></div>
+          <div style="background:#2563eb;"></div>
+        </div>
+        <div style="padding:16px 12px;">
+          <div style="font-size:15px;font-weight:800;color:#fbbf24;letter-spacing:1px;margin-bottom:6px;">
+            🛠️ ПРОФИЛАКТИКА ДО 4 ДЕКАБРЯ
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;line-height:1.4;margin-bottom:10px;">
+            Ведётся настройка студийного оборудования и спутникового канала.<br>Старт вещания программ «Новости» и «Битва умов» — <b>4 декабря</b>!
+          </div>
+          <div style="background:#111827;border:1px solid #374151;border-radius:8px;padding:8px;font-family:monospace;font-size:16px;color:#38bdf8;font-weight:700;">
+            До эфира: ${hrs}:${mins}:${secs}
+          </div>
+        </div>
+      </div>
+
+      <button class="b-dark" onclick="clearInterval(tvAutoTimer);menu()">Выключить телевизор</button>
+    `;
+  }
+
+  // Фирменная заставка телеканала перед началом передач
+  function startTVIntroAndBroadcast() {
+  stopMaintTone();
+
+    clearInterval(tvAutoTimer);
+    // Мелодичный джингл заставки телеканала
+    playTone(523, 'triangle', 0.15, 0);
+    playTone(659, 'triangle', 0.15, 0.15);
+    playTone(784, 'triangle', 0.15, 0.3);
+    playTone(1046, 'triangle', 0.4, 0.45);
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">МАХИНАТОР ТВ</div>
+      <div class="sub">Прямой эфир • Автоматическое вещание</div>
+
+      <div style="background:radial-gradient(circle at center,#1e3a8a,#090d16);border:3px solid #38bdf8;border-radius:16px;padding:34px 14px;margin:10px 0;box-shadow:0 0 25px rgba(56,189,248,0.35);">
+        <div style="font-size:40px;margin-bottom:8px;">📡📺✨</div>
+        <div style="font-size:20px;font-weight:900;color:#fbbf24;letter-spacing:1.5px;">МАХИНАТОР ТВ</div>
+        <div style="font-size:12px;color:#93c5fd;margin-top:6px;">Главный интеллектуальный и новостной канал</div>
+      </div>
+
+      <button class="b-dark" onclick="stopMaintTone();clearInterval(tvAutoTimer);menu()">Выключить телевизор</button>
+    `;
+
+    // Через 3.5 секунды заставка плавно переходит в прямой эфир
+    setTimeout(() => {
+      if (!document.querySelector('.logo')) return;
+      tvProgramIdx = 0;
+      tvLineIdx = 0;
+      renderAutoTV();
+
+      tvAutoTimer = setInterval(() => {
+        if (!document.getElementById('tv-auto-screen')) return clearInterval(tvAutoTimer);
+        const currentShow = tvAutoSchedule[tvProgramIdx];
+        tvLineIdx++;
+
+        if (tvLineIdx >= currentShow.dialog.length) {
+          tvLineIdx = 0;
+          tvProgramIdx = (tvProgramIdx + 1) % tvAutoSchedule.length;
+          playTone(740, 'sine', 0.05);
+        } else {
+          playTone(520, 'sine', 0.03);
+        }
+        renderAutoTV();
+      }, 3500);
+    }, 3500);
+  }
+
+  function renderAutoTV() {
+    const show = tvAutoSchedule[tvProgramIdx];
+    const nextShow = tvAutoSchedule[(tvProgramIdx + 1) % tvAutoSchedule.length];
+
+    const visibleLines = show.dialog.slice(0, tvLineIdx + 1).map((line, i) => {
+      const isLast = i === tvLineIdx;
+      return `
+        <div style="background:${isLast ? '#1e293b' : '#0f172a'};border-left:3px solid ${isLast ? show.color : '#334155'};padding:6px 8px;border-radius:6px;margin-bottom:6px;text-align:left;font-size:12px;">
+          <b style="color:${show.color};">${line.who}:</b> <span style="color:#f3f4f6;">${line.text}</span>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('app').innerHTML = `
+      <div class="logo">МАХИНАТОР ТВ</div>
+      <div class="sub">Прямой эфир • Автоматическое вещание</div>
+
+      <div id="tv-auto-screen" style="background:#080c14;border:3px solid #374151;border-radius:16px;padding:12px;margin:10px 0;box-shadow:inset 0 0 20px rgba(0,0,0,0.9);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:8px;">
+          <span style="background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;">● LIVE</span>
+          <span style="color:${show.color};font-weight:800;">${show.type}</span>
+        </div>
+
+        <div style="font-weight:800;color:#fbbf24;font-size:14px;margin-bottom:8px;text-align:left;">
+          ${show.title}
+        </div>
+
+        <div style="min-height:165px;display:flex;flex-direction:column;justify-content:flex-end;">
+          ${visibleLines}
+        </div>
+
+        <div style="margin-top:8px;padding-top:6px;border-top:1px solid #1f2937;font-size:11px;color:#9ca3af;text-align:left;">
+          ⏭️ <b>Далее в программе:</b> ${nextShow.type} — ${nextShow.title}
+        </div>
+      </div>
+
+      <button class="b-dark" onclick="clearInterval(tvAutoTimer);menu()">Выключить телевизор</button>
+    `;
+  }
+
+
+  init();
+  initOnline();
+</script>
+</body>
+</html>
