@@ -43,7 +43,7 @@
     <span id="st-lbl">Статус: Ожидание</span>
   </div>
   <div id="app">Загрузка...</div>
-  <div onclick="openChangelog()" style="margin-top:14px;font-size:11px;color:#60a5fa;letter-spacing:1px;cursor:pointer;text-decoration:underline;">MAHINATOR ENGINE v11.3</div>
+  <div onclick="openChangelog()" style="margin-top:14px;font-size:11px;color:#60a5fa;letter-spacing:1px;cursor:pointer;text-decoration:underline;">MAHINATOR ENGINE v11.2</div>
 </div>
   <!-- Оверлей режима сна в стиле навигатора ExPlay -->
 <div id="explay-sleep-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;justify-content:center;align-items:center;padding:16px;">
@@ -86,7 +86,7 @@
   const NEW_FEATURE = {
     version: 'v11.1',
     title: '📺 ВКЛЮЧИТЬ ТВ',
-    desc: 'Прямой эфир «Махинатор ТВ»',
+    desc: 'Прямой эфир «Махинатор ТВ» (теперь без автосна!)',
     action: 'openTV()'
   };
 
@@ -1610,6 +1610,7 @@
       <div class="alert" style="font-size:13px;padding:10px;border-color:${diffCfg[cDiff].c};"><b>МАХИНАТОР:</b> ${txt}</div>
       <div class="grid"><button class="b-gold" onclick="openChess()">🔄 Заново</button><button class="b-dark" onclick="speechSynthesis.cancel();menu()">Выйти</button></div>`;
   }
+
   function pseudoValid(r1,c1,r2,c2){
     const p=cb[r1][c1],t=cb[r2][c2],w=p===p.toUpperCase();
     if(!p||(r1==r2&&c1==c2)||(t&&(t===t.toUpperCase())===w))return false;
@@ -1740,7 +1741,6 @@
     soundCoin();
     document.getElementById('st-lbl').innerText = 'Статус: Архив версий';
     const logs = [
-      { v: 'v11.3', t: 'Починили шахматы и обновили программу на ТВ' },
       { v: 'v11.2', t: 'Добавлен ностальгический эффект в режиме сна' },
       { v: 'v11.1', t: 'Исправлен баг: теперь телевизор можно смотреть без предупреждения о спящем режиме!' },
       { v: 'v11.0', t: 'Запущен телеканал «Махинатор ТВ» на телевизоре (или в телевизоре)' },
@@ -2043,9 +2043,9 @@ window.addEventListener('beforeunload', () => {
       title: 'Шоу «Битва умов»: Раунд 1',
       dialog: [
         { who: 'Ведущий', text: 'Приветствуем в студии! На кону — 50 000 виртуальных рублей. Вопрос знатоку!' },
-        { who: 'Ведущий', text: какой уровень был топ-1 в ГД дольше всех?' },
-        { who: 'Игрок Олег', text: 'Хм... Дай подумать. Точно, Тайдал Вейв!' },
-        { who: 'Ведущий', text: 'И это абсолютно верный ответ!!' }
+        { who: 'Ведущий', text: 'Какая температура является абсолютным нулём по шкале Цельсия?' },
+        { who: 'Игрок Олег', text: 'Хм... Дай подумать. Точно ниже минус двухсот! Мой ответ: -273 градуса!' },
+        { who: 'Ведущий', text: 'И это абсолютно верный ответ! Ниже на ферме охлаждать запрещено законами физики!' }
       ]
     },
     {
@@ -2057,6 +2057,17 @@ window.addEventListener('beforeunload', () => {
         { who: 'Эксперт Илья', text: 'Напоминаем зрителям: никогда не вводите реальные данные карт на незнакомых сайтах.' },
         { who: 'Диктор Анна', text: 'Даже если обещают мгновенный вывод миллионов на карту?' },
         { who: 'Эксперт Илья', text: 'Особенно если обещают миллионы! Настоящие банки так не работают.' }
+      ]
+    },
+    {
+      type: '🎮 ТЕЛЕИГРА',
+      color: '#34d399',
+      title: 'Шоу «Битва умов»: Шахматный блиц',
+      dialog: [
+        { who: 'Ведущий', text: 'Финальный вопрос! Какая фигура в MahiChess умеет перепрыгивать через другие?' },
+        { who: 'Игрок Алина', text: 'Это точно Конь! Он ходит буквой «Г» и не боится преград.' },
+        { who: 'Ведущий', text: 'Блестяще! Вы забираете главный приз сегодняшнего эфира!' },
+        { who: 'Ведущий', text: 'Не переключайтесь, сразу после заставки — свежий выпуск новостей!' }
       ]
     }
   ];
@@ -2219,4 +2230,4 @@ window.addEventListener('beforeunload', () => {
   initOnline();
 </script>
 </body>
-</html>
+    </html>
