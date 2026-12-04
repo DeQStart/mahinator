@@ -711,31 +711,41 @@
     inp.value = '';
     inp.disabled = true;
 
-    // Оставляем пасхалку: если жалуются на обман — Махинатор вызывает на личный разговор
-    const low = txt.toLowerCase();
-    if (/(ничего|не выиграл|обман|развод|лохотрон|скам|врань|не выводит|где деньги)/i.test(low)) {
-      clearInterval(chatPollTimer);
+    try {
+      const response = await fetch(`${SB_URL}/rest/v1/mahinator_chat`, {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          login: myName,
+          text: txt,
+          created_at: Date.now()
+        })
+      });
+
+      inp.disabled = false;
+      inp.focus();
+
+      if (!response.ok) {
+        const errText = await response.text();
+        soundAlarm();
+        alert(`Ошибка БД (${response.status}): ${errText}`);
+        return;
+      }
+
+      soundCoin();
+      loadChatMessages(false);
+    } catch (err) {
+      inp.disabled = false;
+      inp.focus();
       soundAlarm();
-      startMahinatorTalk(txt);
-      return;
+      alert('Сетевая ошибка: ' + err.message);
     }
-
-    const res = await sbFetch(
-      'mahinator_chat',
-      'POST',
-      { login: myName, text: txt, created_at: Date.now() },
-      { 'Prefer': 'return=representation' }
-    );
-
-    inp.disabled = false;
-    inp.focus();
-
-    if (!Array.isArray(res)) {
-      soundAlarm();
-      const errMsg = res && res.message ? res.message : 'нет ответа от Supabase';
-      alert('Ошибка отправки: ' + errMsg);
-      return;
-    }
+  }
 
     soundCoin();
     loadChatMessages(false);
